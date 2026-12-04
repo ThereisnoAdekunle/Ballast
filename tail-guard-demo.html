@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tailguard: full product demo</title>
+<style>
+:root{--bg:#F6F8FA;--card:#fff;--line:#D8DEE4;--tx:#1B2430;--mu:#5B6773;--ac:#0B7A6E;--acb:#fff;--okbg:#DDF4EF;--ok:#0B6B60;--wnbg:#FCEFC7;--wn:#7A5200;--blbg:#FBE0E0;--bl:#9B1C1C;--c2:#B7791F;--c3:#C53030;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1116;--card:#161B22;--line:#262E38;--tx:#E6EDF3;--mu:#9AA7B4;--ac:#5EEAD4;--acb:#0E1116;--okbg:#0F2E2B;--ok:#5EEAD4;--wnbg:#3A2C0B;--wn:#F5B942;--blbg:#3A1416;--bl:#FF8A8A;--c2:#F5B942;--c3:#FF8A8A}}
+:root[data-theme="dark"]{--bg:#0E1116;--card:#161B22;--line:#262E38;--tx:#E6EDF3;--mu:#9AA7B4;--ac:#5EEAD4;--acb:#0E1116;--okbg:#0F2E2B;--ok:#5EEAD4;--wnbg:#3A2C0B;--wn:#F5B942;--blbg:#3A1416;--bl:#FF8A8A;--c2:#F5B942;--c3:#FF8A8A}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:8px 20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700}
+.nav nav{display:flex;gap:4px;flex:1}
+.nav a{padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;color:var(--mu);text-decoration:none;font-weight:600;font-size:14px}
+.nav a[aria-current=page]{background:var(--okbg);color:var(--ok)}
+.rt{display:flex;align-items:center;gap:10px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+.wg{display:grid;grid-template-columns:190px 1fr;gap:20px;align-items:start}
+@media (max-width:860px){.grid,.wg{grid-template-columns:1fr}.side{flex-direction:row!important;overflow-x:auto}}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+h2{font-size:16px;margin:0 0 14px}
+label{font-size:13px;color:var(--mu);display:block}
+select,input[type=text]{width:100%;min-height:44px;padding:0 12px;margin:6px 0 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
+input[type=range]{width:100%;accent-color:var(--ac);margin:6px 0 0}
+.big{font-size:32px;font-weight:700;margin-top:4px}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-bottom:18px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;font:600 14px system-ui,sans-serif;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--tx);white-space:nowrap}
+.btn.p{background:var(--ac);border-color:var(--ac);color:var(--acb)}
+.btn[aria-pressed=true],.btn[aria-checked=true],.btn[aria-current=true]{border-color:var(--ac);color:var(--ok);background:var(--okbg)}
+.seg{display:flex;gap:8px;margin:6px 0 18px}.seg .btn{flex:1}
+.side{display:flex;flex-direction:column;gap:4px}.side .btn{text-align:left;border-color:transparent}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.03em}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.wn{background:var(--wnbg);color:var(--wn)}.badge.bl{background:var(--blbg);color:var(--bl)}.badge.mu{background:var(--line);color:var(--mu)}
+.v-ok{border-color:var(--ok)}.v-wn{border-color:var(--wn)}.v-bl{border-color:var(--bl)}
+.vd{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:24px}
+.vd .txt{flex:1 1 300px}.vh{font-size:24px;font-weight:700;margin:10px 0 6px}
+.acts{display:flex;flex-direction:column;gap:8px;min-width:210px}
+.mu{color:var(--mu)}.sm{font-size:12px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px}.head h2{margin:0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.t{font-size:11px;color:var(--mu);margin:0 8px}
+.src{font-size:14px;line-height:1.7}.src b{color:var(--ac)}.src span{color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.stat small{color:var(--mu);font-size:12px;display:block}.stat b{font-size:24px}
+.bar{display:grid;grid-template-columns:90px 1fr 52px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
+.trk{height:10px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}.fill{height:100%}.f-ok{background:var(--ok)}.f-wn{background:var(--wn)}.f-bl{background:var(--bl)}
+.mk{position:absolute;top:0;bottom:0;left:33.3%;width:2px;background:var(--tx);opacity:.6}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px 8px;border-top:1px solid var(--line);text-align:left;white-space:nowrap}th{font-size:12px;color:var(--mu);border-top:0}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--tx);padding:24px;width:calc(100% - 32px);max-width:440px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;background:var(--bg)}.box small{color:var(--mu);font-size:12px;display:block}.box small.in{display:inline}.box b{font-size:24px}
+.ban{border:1px solid;border-radius:12px;padding:14px;margin:12px 0 4px}
+.ban.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.ban.wn{background:var(--wnbg);border-color:var(--wn);color:var(--wn)}.ban.bl{background:var(--blbg);border-color:var(--bl);color:var(--bl)}
+.ban small{font-weight:700;letter-spacing:.04em;font-size:12px}.ban div{font-size:18px;font-weight:700;color:var(--tx)}
+ul,ol{padding-left:18px;margin:10px 0 16px;font-size:14px}li{margin:6px 0}
+.stack{display:flex;flex-direction:column;gap:8px}
+</style>
+</head>
+<body>
+<header class="nav">
+<div class="logo"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 24 6v8c0 6-4.2 10.2-10 12C8.2 24.2 4 20 4 14V6z" fill="none" stroke="var(--ac)" stroke-width="2"/></svg>Tailguard</div>
+<nav aria-label="Main"><a href="#check" data-v="check">Check</a><a href="#wallet" data-v="wallet">My Wallet</a><a href="#how" data-v="how">How it works</a></nav>
+<div class="rt"><span class="badge mu">Illustrative data</span><button class="btn p" id="wb" data-a="conn"></button></div>
+</header>
+<main class="wrap" id="app"></main>
+<dialog id="dlg" aria-label="Swap guard"></dialog>
+
+<script>
+const $=s=>document.querySelector(s),fmt=n=>'$'+Math.round(n).toLocaleString('en-US'),W={ok:'CLEAR',wn:'WARN',bl:'BLOCK'},R={ok:'OK',wn:'WARN',bl:'RISK'};
+const T=[
+{n:'MOONCAT',a:'7xKX…9fQ2',ref:5000,v:3200,fz:1,top:41,age:6,mint:0},
+{n:'GLOWFROG',a:'Gk3d…Wp7x',ref:22000,v:8400,fz:0,top:23,age:41,mint:0},
+{n:'NIMBUS',a:'4hVa…Ty2n',ref:1800,v:2100,fz:1,top:52,age:9,mint:0},
+{n:'TACOCAT',a:'B9sL…c1Qe',ref:9000,v:1500,fz:0,top:30,age:73,mint:0},
+{n:'ZAPFISH',a:'Zr6m…8aUd',ref:600,v:1100,fz:1,top:67,age:2,mint:1},
+{n:'DUSTY',a:'Hn2p…Lx5v',ref:40000,v:12000,fz:0,top:18,age:120,mint:0}];
+const H0=[['Today','Blocked swap','ZAPFISH',1100,13.4,'bl'],['Yesterday','Swap','GLOWFROG',2000,.2,'ok'],['Yesterday','Check','NIMBUS',2100,6.9,'wn']];
+const S={v:'check',s:'overview',c:0,i:0,z:5000,L:5,st:.5,al:[1,1,0],h:H0.map(r=>r.slice())};
+const slip=(t,s,m=1)=>5.5*Math.pow(s/t.ref,1.4635)/Math.pow(m,1.15);
+const safe=t=>Math.max(100,Math.floor(t.ref*Math.pow(S.L/5.5,1/1.4635)/100)*100);
+const lv=c=>c>2*S.L?'bl':c>S.L?'wn':'ok';
+const bd=(l,w=W)=>`<span class="badge ${l}">${w[l]}</span>`;
+const row=t=>{const c=slip(t,t.v);return{t,c,l:lv(c),sf:safe(t),s:slip(t,t.v,S.st)}};
+const seg=(a,vals,cur,pc)=>`<div class="seg">${vals.map(x=>`<button class="btn" data-a="${a}" data-x="${x}" aria-pressed="${x==cur}">${pc?x+'%':'−'+Math.round((1-x)*100)+'%'}</button>`).join('')}</div>`;
+
+function vCheck(){return `<div class="grid"><div class="col"><div class="card"><h2>Check a token</h2><label for="tk">Token</label><select id="tk">${T.map((x,i)=>`<option value="${i}" ${i==S.i?'selected':''}>${x.n} · ${x.a}</option>`).join('')}</select><label for="pos">Position size</label><div class="big" id="sz"></div><input id="pos" type="range" min="100" max="15000" step="100" value="${S.z}"><div class="scale"><span>$100</span><span>$15k</span></div><label>Max exit cost I accept</label>${seg('lim',[2,5,10],S.L,1)}<button class="btn p" style="width:100%" data-a="swap">Swap this position</button></div><div class="card src"><h2>Where the numbers come from</h2><div><b>CoinGecko</b> <span>price, pool liquidity, volume, pool age</span></div><div><b>Solana RPC</b> <span>mint and freeze authority, holders</span></div><div><b>Jupiter</b> <span>live quote to cross-check the model</span></div></div><p class="mu sm">Demo only. Numbers are illustrative estimates, not financial advice.</p></div><div class="col"><div id="vd"></div><div class="card" id="ch"></div><div class="card" id="sg"></div></div></div>`}
+
+function upC(){const t=T[S.i],z=S.z,c=slip(t,z),l=lv(c),sf=safe(t),c3=slip(t,z,.7),c5=slip(t,z,.5);
+$('#sz').textContent=fmt(z);
+const h=(l==='bl'?`Exiting ${fmt(z)} would cost about `:`Exiting ${fmt(z)} costs about `)+c.toFixed(1)+'%';
+const s=l==='ok'?`Within your ${S.L}% limit. If liquidity drops 50%, the same exit costs about ${c5.toFixed(1)}%${c5>S.L?', which is above it':''}.`:l==='wn'?`Above your ${S.L}% limit. Max safe size at current liquidity is ${fmt(sf)}. If liquidity drops 50%, this exit costs about ${c5.toFixed(1)}%.`:`More than double your ${S.L}% limit. Max safe size at current liquidity is ${fmt(sf)}.`;
+$('#vd').innerHTML=`<div class="card vd v-${l}"><div class="txt">${bd(l)}<div class="vh">${h}</div><div class="mu">${s}</div></div><div class="acts">${l==='ok'?'<button class="btn p" data-a="swap">Continue to swap</button>':`<button class="btn p" data-a="rs">Resize to ${fmt(sf)}</button><button class="btn" data-a="swap">${l==='wn'?'Continue to swap':'Try to swap'}</button>`}</div></div>`;
+const X=v=>v/15000*560,Y=v=>220-Math.min(v,35)/35*220,P=m=>{let a=[];for(let v=0;v<=15000;v+=500)a.push(X(v).toFixed(1)+','+Y(slip(t,v,m)).toFixed(1));return a.join(' ')};
+const ly=Y(S.L),mx=X(z),my=Y(c);
+const g='<g stroke="var(--line)">'+[0,10,20,30].map(v=>`<line x1="0" x2="560" y1="${Y(v)}" y2="${Y(v)}"/>`).join('')+'</g>'+[0,10,20,30].map(v=>`<text x="-8" y="${Y(v)+4}" text-anchor="end">${v}%</text>`).join('')+[0,5000,10000,15000].map(v=>`<text x="${X(v)}" y="242" text-anchor="middle">${v?'$'+v/1000+'k':'$0'}</text>`).join('')+
+`<line x1="0" x2="560" y1="${ly}" y2="${ly}" stroke="var(--c2)" stroke-dasharray="2 4"/><text x="556" y="${ly-6}" text-anchor="end" fill="var(--c2)">${S.L}% limit</text><line x1="${mx}" x2="${mx}" y1="10" y2="220" stroke="var(--tx)" stroke-dasharray="4 4" opacity=".5"/><polyline points="${P(1)}" fill="none" stroke="var(--ac)" stroke-width="3"/><polyline points="${P(.7)}" fill="none" stroke="var(--c2)" stroke-width="2.5" stroke-dasharray="8 5"/><polyline points="${P(.5)}" fill="none" stroke="var(--c3)" stroke-width="2.5" stroke-dasharray="2 5"/><circle cx="${mx}" cy="${my}" r="6" fill="var(--ac)" stroke="var(--bg)" stroke-width="2"/>`;
+$('#ch').innerHTML=`<div class="head"><h2>Cost to exit by position size</h2><div class="legend"><span style="color:var(--ac)">━ Current liquidity</span><span style="color:var(--c2)">╌ Liquidity −30%</span><span style="color:var(--c3)">┄ Liquidity −50%</span></div></div><svg viewBox="0 0 640 270" width="100%" role="img" aria-label="Exit cost at ${fmt(z)} is ${c.toFixed(1)} percent at current liquidity, ${c3.toFixed(1)} percent if liquidity falls 30 percent, and ${c5.toFixed(1)} percent if it falls 50 percent."><g transform="translate(56,10)" font-size="11" fill="var(--mu)">${g}</g></svg>`;
+const rows=[['Pool liquidity',fmt(Math.round(t.ref*16.8/1000)*1000),'CoinGecko','ok'],['Pool age',t.age+' days','CoinGecko',t.age<14?'wn':'ok'],['Mint authority',t.mint?'Active':'Revoked','Solana RPC',t.mint?'bl':'ok'],['Freeze authority',t.fz?'Active':'Revoked','Solana RPC',t.fz?'wn':'ok'],['Top 10 holders',t.top+'% of supply','Solana RPC',t.top>50?'bl':t.top>35?'wn':'ok'],['Jupiter quote vs model',(c*1.04).toFixed(1)+'% vs '+c.toFixed(1)+'%','Jupiter','ok']];
+$('#sg').innerHTML=`<div class="head"><h2>Signals</h2><span class="mu sm">Snapshot 12:04 UTC · refreshed on every check</span></div>`+rows.map(r=>`<div class="r"><span>${r[0]}</span><span><b>${r[1]}</b><span class="t">${r[2]}</span>${bd(r[3],R)}</span></div>`).join('')}
+
+function vWallet(){
+if(!S.c)return `<div class="card" style="text-align:center;padding:48px 20px"><h2>Connect your wallet</h2><p class="mu">See the exit cost of every long-tail token you hold. No sign-up needed.</p><button class="btn p" data-a="conn">Connect wallet</button></div>`;
+const rs=T.map(row),tot=rs.reduce((a,r)=>a+r.t.v,0),ex=rs.reduce((a,r)=>a+r.t.v*r.c/100,0),at=rs.filter(r=>r.l!=='ok'),top=[...rs].sort((a,b)=>b.c-a.c)[0];
+const secs=[['overview','Overview'],['holdings','Holdings'],['alerts','Alerts'],['history','History'],['settings','Settings']];
+const chk=r=>`<button class="btn" data-a="chk" data-x="${T.indexOf(r.t)}">Check</button>`;
+let b='';
+if(S.s==='overview')b=`<div class="stats"><div class="stat"><small>Total value</small><b>${fmt(tot)}</b></div><div class="stat"><small>Est. cost to exit everything</small><b>${fmt(ex)}</b></div><div class="stat"><small>Holdings in WARN or BLOCK</small><b>${at.length} of ${rs.length}</b></div><div class="stat"><small>Riskiest holding</small><b>${top.t.n}</b></div></div><div class="card"><h2>Exit cost by holding</h2>${rs.map(r=>`<div class="bar"><span>${r.t.n}</span><div class="trk"><div class="fill f-${r.l}" style="width:${Math.min(100,r.c/(3*S.L)*100)}%"></div><i class="mk"></i></div><span>${r.c.toFixed(1)}%</span></div>`).join('')}<p class="mu sm">Marker shows your ${S.L}% limit.</p></div><div class="card"><h2>Needs attention</h2>${at.length?at.map(r=>`<div class="r"><span><b>${r.t.n}</b> ${bd(r.l)} <span class="mu">${r.c.toFixed(1)}% to exit ${fmt(r.t.v)}</span></span>${chk(r)}</div>`).join(''):'<p class="mu">Nothing is above your limit.</p>'}</div>`;
+if(S.s==='holdings')b=`<div class="card sc"><h2>Holdings</h2><table><thead><tr><th>Token</th><th>Value</th><th>Exit cost</th><th>Max safe size</th><th>If liquidity −${Math.round((1-S.st)*100)}%</th><th>Verdict</th><th></th></tr></thead><tbody>${rs.map(r=>`<tr><td><b>${r.t.n}</b></td><td>${fmt(r.t.v)}</td><td>${r.c.toFixed(1)}%</td><td>${fmt(r.sf)}</td><td>${r.s.toFixed(1)}%</td><td>${bd(r.l)}</td><td>${chk(r)}</td></tr>`).join('')}</tbody></table></div>`;
+if(S.s==='alerts')b=`<div class="card"><h2>Alert rules</h2>${['Any holding goes above my limit','Freeze authority gets re-enabled','Liquidity drops 30% or more'].map((a,i)=>`<div class="r"><span>${a}</span><button class="btn" role="switch" aria-checked="${!!S.al[i]}" data-a="tg" data-x="${i}">${S.al[i]?'On':'Off'}</button></div>`).join('')}</div><div class="card"><h2>Active now</h2>${S.al[0]?(at.length?at.map(r=>`<div class="r"><span>${r.t.n} is above your ${S.L}% limit (${r.c.toFixed(1)}%)</span>${bd(r.l)}</div>`).join(''):'<p class="mu">No holdings above your limit.</p>'):'<p class="mu">Turn on the first rule to see matches.</p>'}<p class="mu sm">Demo: alerts appear here only.</p></div>`;
+if(S.s==='history')b=`<div class="card sc"><h2>History</h2><table><thead><tr><th>When</th><th>Action</th><th>Token</th><th>Size</th><th>Exit cost</th><th>Verdict</th></tr></thead><tbody>${S.h.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td><td><b>${h[2]}</b></td><td>${fmt(h[3])}</td><td>${h[4].toFixed(1)}%</td><td>${bd(h[5])}</td></tr>`).join('')}</tbody></table></div>`;
+if(S.s==='settings')b=`<div class="card"><h2>Defaults</h2><label>Max exit cost I accept</label>${seg('lim',[2,5,10],S.L,1)}<label>Stress scenario for holdings</label>${seg('st',[.7,.5],S.st,0)}<button class="btn" data-a="reset">Reset demo</button></div>`;
+return `<div class="wg"><nav class="side" aria-label="Wallet sections">${secs.map(s=>`<button class="btn" data-a="sub" data-x="${s[0]}" ${S.s===s[0]?'aria-current="true"':''}>${s[1]}</button>`).join('')}</nav><div class="col">${b}</div></div>`}
+
+const vHow=()=>`<div class="col" style="max-width:760px"><div class="card"><h2>How Tailguard works</h2><ol><li><b>Pick a token and a size.</b> Paste a Solana token address and the amount you hold or plan to buy.</li><li><b>See the exit cost.</b> We estimate what it costs to sell that size, and what happens if liquidity drops 30% or 50%.</li><li><b>Swap with a guard.</b> Risky swaps are blocked or need a confirm, and one tap resizes to the max safe size.</li></ol></div><div class="card src"><h2>Data and method</h2><div><b>CoinGecko</b> <span>price, pool liquidity, volume, pool age</span></div><div><b>Solana RPC</b> <span>mint and freeze authority, holder concentration</span></div><div><b>Jupiter</b> <span>live quote used to cross-check the estimate</span></div><p class="mu">Exit cost is a model estimate, back-tested against Jupiter quotes. Every number shows its source and timestamp. Not financial advice.</p></div><div class="card"><h2>Non-custodial</h2><p class="mu">Tailguard never holds your funds or keys. You approve every transaction in your own wallet.</p></div></div>`;
+
+function openM(){const t=T[S.i],z=S.z,c=slip(t,z),l=lv(c),sf=safe(t);
+if(l==='bl')S.h.unshift(['Just now','Blocked swap',t.n,z,c,'bl']);
+const ln=[`Exit cost is ${c.toFixed(1)}% at ${fmt(z)}${c>S.L?`. Your limit is ${S.L}%.`:`, within your ${S.L}% limit.`}`];
+if(t.fz)ln.push('Freeze authority is still active, so the creator can lock your tokens.');
+if(t.mint)ln.push('Mint authority is active, so supply can be inflated.');
+if(t.top>35)ln.push(`Top 10 holders control ${t.top}% of supply.`);
+$('#dlg').innerHTML=`<h2>Swap guard</h2><div class="box"><small>You pay</small><b>${fmt(z)}</b> <small class="in">in SOL</small></div><div class="box"><small>You receive</small><b>${t.n}</b> <small class="in">${t.a}</small></div><div class="ban ${l}"><small>${l==='bl'?'BLOCKED BEFORE SIGNING':l==='wn'?'WARNING':'CLEARED TO SWAP'}</small><div>${l==='bl'?`Getting out would cost about ${c.toFixed(1)}%`:l==='wn'?'Exit cost is above your limit':'Exit cost is within your limit'}</div></div><ul>${ln.map(x=>`<li>${x}</li>`).join('')}</ul><div class="stack">${l==='ok'?'<button class="btn p" data-a="m1">Confirm swap</button>':`<button class="btn p" data-a="m1" data-x="1">Resize to ${fmt(sf)} and swap</button>${l==='wn'?'<button class="btn" data-a="m1">Swap anyway</button>':''}`}<button class="btn" data-a="mc">Cancel</button></div>`;
+$('#dlg').showModal()}
+function done(n){const t=T[S.i],c=slip(t,n);S.h.unshift(['Just now','Swap',t.n,n,c,lv(c)]);S.z=n;
+$('#dlg').innerHTML=`<h2>Swap simulated</h2><p>A swap of ${fmt(n)} into ${t.n} was simulated. Exit cost at that size: about ${c.toFixed(1)}%.</p><p class="mu sm">Demo only. No transaction was sent and no funds moved.</p><div class="stack"><button class="btn p" data-a="mc">Close</button></div>`}
+
+function render(){
+document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===S.v?'page':'false'));
+$('#wb').textContent=S.c?'9xQe…4kLm · Disconnect':'Connect wallet';
+$('#app').innerHTML={check:vCheck,wallet:vWallet,how:vHow}[S.v]();
+if(S.v==='check')upC()}
+function route(){const h=location.hash.slice(1);S.v=['check','wallet','how'].includes(h)?h:'check';render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,x=b.dataset.x;
+if(a==='conn'){S.c=!S.c;render()}
+else if(a==='lim'){S.L=+x;render()}
+else if(a==='st'){S.st=+x;render()}
+else if(a==='sub'){S.s=x;render()}
+else if(a==='tg'){S.al[x]=S.al[x]?0:1;render()}
+else if(a==='chk'){S.i=+x;S.z=Math.min(15000,T[S.i].v);location.hash='#check'}
+else if(a==='rs'){S.z=safe(T[S.i]);render()}
+else if(a==='swap'){if(!S.c){S.c=1;render()}openM()}
+else if(a==='m1')done(x?safe(T[S.i]):S.z);
+else if(a==='mc'){$('#dlg').close();render()}
+else if(a==='reset'){Object.assign(S,{c:0,i:0,z:5000,L:5,st:.5,al:[1,1,0],h:H0.map(r=>r.slice())});render()}});
+document.addEventListener('input',e=>{if(e.target.id==='pos'){S.z=+e.target.value;upC()}});
+document.addEventListener('change',e=>{if(e.target.id==='tk'){S.i=+e.target.value;upC()}});
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>

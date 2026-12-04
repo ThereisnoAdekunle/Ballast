@@ -1,0 +1,111 @@
+{
+  "kind": "tailguard-sample",
+  "recordedAt": "2026-12-02T20:12:39.702Z",
+  "note": "Recorded from live APIs by scripts/probe.ts. Used by demo mode; not synthesised.",
+  "snapshot": {
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "network": "solana",
+    "symbol": {
+      "value": "JUP",
+      "source": "CoinGecko",
+      "fetchedAt": "2026-12-02T20:12:39.085Z"
+    },
+    "name": {
+      "value": "Jupiter",
+      "source": "CoinGecko",
+      "fetchedAt": "2026-12-02T20:12:39.085Z"
+    },
+    "decimals": {
+      "value": 6,
+      "source": "Solana RPC",
+      "fetchedAt": "2026-12-02T20:12:39.085Z"
+    },
+    "priceUsd": {
+      "value": 0.2378638971,
+      "source": "CoinGecko",
+      "fetchedAt": "2026-12-02T20:12:39.085Z"
+    },
+    "supply": {
+      "value": 6861485400.264019,
+      "source": "Solana RPC",
+      "fetchedAt": "2026-12-02T20:12:39.085Z"
+    },
+    "liquidityUsd": {
+      "value": 1639515.1679,
+      "source": "CoinGecko",
+      "fetchedAt": "2026-12-02T20:12:39.085Z"
+    },
+    "volume24hUsd": {
+      "value": 791907.954475266,
+      "source": "CoinGecko",
+      "fetchedAt": "2026-12-02T20:12:39.085Z"
+    },
+    "poolAgeDays": {
+      "value": 988.7089824768518,
+      "source": "CoinGecko",
+      "fetchedAt": "2026-12-02T20:12:39.085Z"
+    },
+    "poolCount": {
+      "value": 3,
+      "source": "CoinGecko",
+      "fetchedAt": "2026-12-02T20:12:39.085Z"
+    },
+    "primaryPool": {
+      "value": {
+        "address": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+        "dex": "meteora",
+        "reserveUsd": 1639515.1679,
+        "volume24hUsd": 791907.954475266,
+        "createdAt": "2024-03-19T03:11:43.000Z",
+        "quoteTokenMint": "So11111111111111111111111111111111111111112",
+        "quoteTokenPriceUsd": 72.6771430804419
+      },
+      "source": "CoinGecko",
+      "fetchedAt": "2026-12-02T20:12:39.085Z"
+    },
+    "mintAuthority": {
+      "value": null,
+      "source": "Solana RPC",
+      "fetchedAt": "2026-12-02T20:12:39.085Z",
+      "note": "Revoked: the mint authority is not set."
+    },
+    "freezeAuthority": {
+      "value": null,
+      "source": "Solana RPC",
+      "fetchedAt": "2026-12-02T20:12:39.085Z",
+      "note": "Revoked: the freeze authority is not set."
+    },
+    "top10HolderPct": {
+      "value": null,
+      "source": "Solana RPC",
+      "fetchedAt": "2026-12-02T20:12:39.085Z",
+      "note": "Holder data unavailable."
+    },
+    "topHolders": {
+      "value": [],
+      "source": "Solana RPC",
+      "fetchedAt": "2026-12-02T20:12:39.085Z",
+      "note": "Holder data unavailable."
+    },
+    "coingeckoId": {
+      "value": "jupiter-exchange-solana",
+      "source": "CoinGecko",
+      "fetchedAt": "2026-12-02T20:12:39.085Z"
+    },
+    "asOf": "2026-12-02T20:12:39.086Z",
+    "problems": [
+      "Top holder accounts unavailable from Solana RPC."
+    ]
+  },
+  "quote": {
+    "inputMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "inAmount": "4204084824",
+    "outAmount": "997157191",
+    "router": "jupiterz",
+    "impliedExitCostPct": 0.28428090000000017,
+    "outUsd": 997.157191,
+    "requestedSizeUsd": 1000,
+    "fetchedAt": "2026-12-02T20:12:39.087Z"
+  }
+}

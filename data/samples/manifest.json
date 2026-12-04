@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "file": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr.json",
+      "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+      "symbol": "POPCAT",
+      "recordedAt": "2026-12-02T20:12:16.369Z"
+    },
+    {
+      "file": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263.json",
+      "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "symbol": "Bonk",
+      "recordedAt": "2026-12-02T20:11:30.388Z"
+    },
+    {
+      "file": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm.json",
+      "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+      "symbol": "$WIF",
+      "recordedAt": "2026-12-02T20:11:53.021Z"
+    },
+    {
+      "file": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN.json",
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "symbol": "JUP",
+      "recordedAt": "2026-12-02T20:12:39.702Z"
+    }
+  ]
+}

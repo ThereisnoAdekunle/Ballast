@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dark Agents Public Mint</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 520px; margin: 40px auto; padding: 20px; background: #111; color: #eee; }
+    button { padding: 12px 20px; margin: 10px 5px; font-size: 16px; cursor: pointer; }
+    #status { margin-top: 20px; padding: 12px; background: #222; border-radius: 6px; white-space: pre-wrap; }
+    input { padding: 8px; width: 80px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h2>Dark Agents — Public Mint</h2>
+  <p>Free mint (gas only). Public stage starts 9:00 PM GMT+2.</p>
+
+  <div>
+    <label>Quantity (1–10): </label>
+    <input type="number" id="qty" value="1" min="1" max="10">
+  </div>
+
+  <button id="connectBtn">Connect Wallet</button>
+  <button id="mintBtn" disabled>Mint</button>
+
+  <div id="status">Status: Not connected</div>
+
+  <script>
+    const NFT = "0xfb76734ba3ff2f336894a263fe80fb43e4a6101b";
+    const SEADROP = "0x00005EA00Ac477B1030CE78506496e8C2dE24bf5";
+    const OPENSEA_FEE = "0x0000a26b00c1F0DF003000390027140000fAa719";
+
+    const ABI = [
+      "function mintPublic(address nftContract, address feeRecipient, address minterIfNotPayer, uint256 quantity) payable",
+      "function getPublicDrop(address) view returns (tuple(uint80 mintPrice, uint48 startTime, uint48 endTime, uint16 maxTotalMintableByWallet, uint16 feeBps, bool restrictFeeRecipients))"
+    ];
+
+    let provider, signer, account;
+    const statusEl = document.getElementById("status");
+    const connectBtn = document.getElementById("connectBtn");
+    const mintBtn = document.getElementById("mintBtn");
+    const qtyInput = document.getElementById("qty");
+
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+      console.log(msg);
+    }
+
+    connectBtn.onclick = async () => {
+      try {
+        if (!window.ethereum) return setStatus("No wallet found");
+        provider = new ethers.BrowserProvider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = await provider.getSigner();
+        account = await signer.getAddress();
+        setStatus("Connected: " + account.slice(0,6) + "..." + account.slice(-4));
+        mintBtn.disabled = false;
+        connectBtn.disabled = true;
+      } catch (e) {
+        setStatus("Connect failed: " + e.message);
+      }
+    };
+
+    mintBtn.onclick = async () => {
+      try {
+        const qty = BigInt(qtyInput.value || 1);
+        if (qty < 1n || qty > 10n) return setStatus("Quantity must be 1–10");
+
+        setStatus("Checking drop and sending mint...");
+        mintBtn.disabled = true;
+
+        const seadrop = new ethers.Contract(SEADROP, ABI, signer);
+
+        // Optional: read public drop (helps you confirm timing/price)
+        try {
+          const drop = await seadrop.getPublicDrop(NFT);
+          console.log("Public drop:", drop);
+        } catch {}
+
+        const tx = await seadrop.mintPublic(
+          NFT,
+          OPENSEA_FEE,           // standard OpenSea fee recipient
+          ethers.ZeroAddress,
+          qty,
+          { value: 0n }
+        );
+
+        setStatus("Tx sent: " + tx.hash + "\nWaiting for confirmation...");
+        const receipt = await tx.wait();
+        setStatus("Success! Minted in block " + receipt.blockNumber);
+      } catch (e) {
+        const msg = e.reason || e.shortMessage || e.message || String(e);
+        setStatus("Mint failed:\n" + msg);
+        mintBtn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>

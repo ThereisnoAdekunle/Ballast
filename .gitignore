@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+web/dist/
+coverage/
+.vite/
+
+# Environment: never commit the CoinGecko key
+.env
+.env.*
+!.env.example
+
+# Ad-hoc probe output stays local; committed demo fixtures live in data/samples/
+data/probe/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log

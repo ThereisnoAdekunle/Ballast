@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "fittedAt": "2026-12-04T19:02:15.707Z",
+  "coefficient": 0.03791476918969128,
+  "exponent": 0.47809536756680515,
+  "fit": {
+    "points": 15,
+    "tokens": 3,
+    "medianAbsErrorPct": 0.1658,
+    "maxAbsErrorPct": 4.2257
+  },
+  "samples": [
+    {
+      "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "symbol": "Bonk",
+      "liquidityUsd": 189475.7067,
+      "quotes": [
+        {
+          "sizeUsd": 474,
+          "costPct": 0.09869324894514753,
+          "quotedAt": "2026-12-04T19:02:28.671Z"
+        },
+        {
+          "sizeUsd": 947,
+          "costPct": 0.15668236536431346,
+          "quotedAt": "2026-12-04T19:02:29.362Z"
+        },
+        {
+          "sizeUsd": 1895,
+          "costPct": 0.23601261213719305,
+          "quotedAt": "2026-12-04T19:02:30.458Z"
+        },
+        {
+          "sizeUsd": 3790,
+          "costPct": 0.2438193403693889,
+          "quotedAt": "2026-12-04T19:02:31.622Z"
+        },
+        {
+          "sizeUsd": 9474,
+          "costPct": 0.18777985011612097,
+          "quotedAt": "2026-12-04T19:02:32.740Z"
+        }
+      ]
+    },
+    {
+      "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+      "symbol": "$WIF",
+      "liquidityUsd": 3661095.4557,
+      "quotes": [
+        {
+          "sizeUsd": 9153,
+          "costPct": 0.3179504752540141,
+          "quotedAt": "2026-12-04T19:02:45.073Z"
+        },
+        {
+          "sizeUsd": 18305,
+          "costPct": 0.3486831412182423,
+          "quotedAt": "2026-12-04T19:02:45.877Z"
+        },
+        {
+          "sizeUsd": 36611,
+          "costPct": 0.38934499194231975,
+          "quotedAt": "2026-12-04T19:02:46.981Z"
+        },
+        {
+          "sizeUsd": 73222,
+          "costPct": 0.7040198191800351,
+          "quotedAt": "2026-12-04T19:02:48.049Z"
+        },
+        {
+          "sizeUsd": 100000,
+          "costPct": 0.7588055299999952,
+          "quotedAt": "2026-12-04T19:02:49.194Z"
+        }
+      ]
+    },
+    {
+      "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+      "symbol": "POPCAT",
+      "liquidityUsd": 2098921.6532,
+      "quotes": [
+        {
+          "sizeUsd": 5247,
+          "costPct": 0.38197505241091,
+          "quotedAt": "2026-12-04T19:03:01.396Z"
+        },
+        {
+          "sizeUsd": 10495,
+          "costPct": 0.4711528156264855,
+          "quotedAt": "2026-12-04T19:03:02.238Z"
+        },
+        {
+          "sizeUsd": 20989,
+          "costPct": 0.6384944399447368,
+          "quotedAt": "2026-12-04T19:03:03.330Z"
+        },
+        {
+          "sizeUsd": 41978,
+          "costPct": 0.9731988112820944,
+          "quotedAt": "2026-12-04T19:03:04.433Z"
+        },
+        {
+          "sizeUsd": 100000,
+          "costPct": 5.110307789000002,
+          "quotedAt": "2026-12-04T19:03:05.527Z"
+        }
+      ]
+    }
+  ]
+}

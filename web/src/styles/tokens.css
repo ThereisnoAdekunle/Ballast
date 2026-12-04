@@ -1,0 +1,42 @@
+﻿/* Tailguard design tokens. Source of truth: DESIGN.md. Components use names, never raw values. */
+:root {
+  --bg: #0a0d12;
+  --surface: #12171e;
+  --raised: #1a2029;
+  --line: #263140;
+  --text: #e6edf3;
+  --muted: #7d8a99;
+  --accent: #2dd4bf;
+  --accent-fg: #0a0d12;
+  --focus: #2dd4bf;
+  --ok: #34d399;
+  --ok-bg: #0d2518;
+  --warn: #fbbf24;
+  --warn-bg: #2a2006;
+  --block: #f87171;
+  --block-bg: #2a1010;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+}
+
+:root[data-theme='light'] {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --raised: #eef2f6;
+  --line: #d8dee4;
+  --text: #1b2430;
+  --muted: #5b6773;
+  --accent: #0d9488;
+  --accent-fg: #ffffff;
+  --focus: #0d9488;
+  --ok: #137a3f;
+  --ok-bg: #ddf4e6;
+  --warn: #7a5200;
+  --warn-bg: #fcefc7;
+  --block: #9b1c1c;
+  --block-bg: #fbe0e0;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+}

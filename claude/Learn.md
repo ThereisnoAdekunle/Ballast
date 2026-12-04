@@ -1,0 +1,1 @@
+npx skills@latest add emilkowalski/skills --skill learn-taste
