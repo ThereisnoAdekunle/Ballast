@@ -31,7 +31,7 @@ export function Portfolio({ settings }: Props) {
   useEffect(() => {
     // Allow deep-link prefill: #/portfolio?address=...
     const match = window.location.hash.match(/address=([^&]+)/);
-    if (match) {
+    if (match && match[1]) {
       const decoded = decodeURIComponent(match[1]);
       setAddress(decoded);
     }
@@ -95,19 +95,21 @@ export function Portfolio({ settings }: Props) {
                 </tr>
               </thead>
               <tbody>
-                {portfolio.holdings.map((holding) => (
-                  <tr key={holding.mint} className="border-t border-[var(--line)]">
+                {portfolio.rows.map((row) => (
+                  <tr key={row.mint} className="border-t border-[var(--line)]">
                     <td className="px-3 py-2">
-                      {holding.symbol ?? holding.mint.slice(0, 6)}
+                      {row.symbol || row.mint.slice(0, 6)}
                     </td>
                     <td className="px-3 py-2 text-right mono">
-                      {holding.balance !== null ? holding.balance.toLocaleString('en-US', { maximumFractionDigits: 4 }) : 'Unavailable'}
+                      {row.amount.toLocaleString('en-US', { maximumFractionDigits: 4 })}
                     </td>
                     <td className="px-3 py-2 text-right mono">
-                      {holding.valueUsd !== null ? `$${holding.valueUsd.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : 'Unavailable'}
+                      {row.valueUsd !== null ? `$${row.valueUsd.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : 'Unavailable'}
                     </td>
                     <td className="px-3 py-2 text-right mono">
-                      {holding.exitCostPct !== null ? `${holding.exitCostPct.toFixed(2)}%` : 'Unavailable'}
+                      {row.risk?.exitCostPct !== null && row.risk?.exitCostPct !== undefined
+                        ? `${row.risk.exitCostPct.toFixed(2)}%`
+                        : 'Unavailable'}
                     </td>
                   </tr>
                 ))}
