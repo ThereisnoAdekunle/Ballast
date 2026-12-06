@@ -94,6 +94,11 @@ export function getRisk(
  * the user has read the reason the server returned for a `confirm` action; the server re-evaluates
  * the same inputs and returns `allow` only because the confirmation was given.
  */
+export interface CurvePoint { sizeUsd: number; fraction: number; exitCostPct: number | null; verdict: string; }
+export interface CurveResponse { mint: string; liquidityUsd: number; limitPct: number; points: CurvePoint[]; demo: DemoStamp | null; }
+export function getCurve(mint: string, limitPct: number, signal?: AbortSignal): Promise<CurveResponse> {
+ return request<CurveResponse>(`/api/risk/${encodeURIComponent(mint)}/curve?limit=${limitPct}`, signal);
+}
 export function getGuard(
   mint: string,
   sizeUsd: number,

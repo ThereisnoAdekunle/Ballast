@@ -130,7 +130,30 @@ export function createApp(): express.Express {
  * and nothing here can sign. Demo mode skips the quote rather than mixing recorded pool data with
  * a live price; the guard then decides from the model alone and says the quote was unavailable.
  */
-app.get('/api/swap/guard/:mint', async (req, res, next) => {
+app.get('/api/risk/:mint/curve', async (req, res, next) => {
+ const mint = String(req.params.mint ?? '').trim();
+ if (!isLikelyAddress(mint)) {
+   res.status(400).json({ kind: 'invalid', error: 'That does not look like a Solana mint address.' });
+   return;
+ }
+ const limitPct = positiveNumber(req.query.limit, DEFAULT_LIMIT_PCT);
+ try {
+   const resolved = await resolveSnapshot(mint);
+   if (!resolved) { res.status(404).json({ kind: 'no_sample', error: 'No recorded sample for this mint.' }); return; }
+   const liquidity = resolved.snapshot.liquidityUsd?.value ?? null;
+   if (!liquidity || liquidity <= 0) { res.status(422).json({ kind: 'no_liquidity', error: 'Liquidity unavailable.' }); return; }
+   const model = await loadModel();
+   const fractions = [0.001, 0.0025, 0.005, 0.01, 0.02, 0.05];
+   const points = fractions.map((fraction) => {
+     const sizeUsd = Math.max(1, Math.round(liquidity * fraction));
+     const assessment = assessExitRisk({ snapshot: resolved.snapshot, sizeUsd, limitPct, model });
+     return { sizeUsd, fraction, exitCostPct: assessment.exitCostPct, verdict: assessment.verdict };
+   });
+   res.json({ mint, liquidityUsd: liquidity, limitPct, points, demo: resolved.demo });
+ } catch (error) { next(error); }
+ });
+
+ app.get('/api/swap/guard/:mint', async (req, res, next) => {
  const mint = String(req.params.mint ?? '').trim();
  if (!isLikelyAddress(mint)) {
  res.status(400).json({ kind: 'invalid', error: 'That does not look like a Solana mint address.' });

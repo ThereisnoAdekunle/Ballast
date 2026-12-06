@@ -1,7 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import type { GuardResponse, Health } from '../lib/api';
-import { getGuard } from '../lib/api';
+import type { CurveResponse, GuardResponse, Health } from '../lib/api';
+import { getCurve, getGuard } from '../lib/api';
 import { utcDateTime, utcTime } from '../lib/format';
 import { ExitCurve } from '../components/ExitCurve';
 import { LimitSegment } from '../components/LimitSegment';
@@ -47,6 +47,7 @@ export function Check({
   const [limitPct, setLimitPct] = useState(defaultLimitPct);
 const [confirmed, setConfirmed] = useState(false);
   const [data, setData] = useState<GuardResponse | null>(null);
+const [curve, setCurve] = useState<CurveResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
