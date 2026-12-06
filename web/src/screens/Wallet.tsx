@@ -136,9 +136,8 @@ export function Wallet({
      </button>
     </form>
     <p className="mt-2 text-xs text-[var(--muted)]">
-     SPL tokens only. Native SOL is not counted, so the total shown is a floor, not a
-     valuation of the whole wallet.
-    </p>
+     Includes native SOL and SPL tokens. Total is a floor estimate based on current prices.
+        </p>
    </section>
 
    <section className="lift rounded-[var(--radius-m)] border border-[var(--line)] bg-[var(--surface)] p-6">

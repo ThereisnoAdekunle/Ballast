@@ -6,7 +6,7 @@ import { errorMessage } from './errors';
 import { loadModel } from './model';
 import { parseNumeric } from './normalize';
 import { getTokenSnapshot, SOLANA_NETWORK } from './snapshot';
-import { getWalletTokenAccounts } from './solana';
+import { getSolBalance, getWalletTokenAccounts, SOL_MINT } from './solana';
 
 /** CoinGecko's multi-token endpoint is documented at 30 addresses per call. */
 const PRICE_CHUNK = 30;
@@ -72,8 +72,7 @@ async function mapLimit<T, R>(
 
 /**
  * Values every token the wallet holds, then runs each through the same exit-risk engine the
- * Check screen uses. Holdings are SPL tokens only; the wallet's native SOL balance is not a
- * token account and is not included.
+ * Check screen uses. Holdings include SPL tokens plus the wallet's native SOL balance.
  */
 export async function getWalletPortfolio(
   wallet: string,
@@ -81,6 +80,22 @@ export async function getWalletPortfolio(
 ): Promise<WalletPortfolio> {
   const accounts = await getWalletTokenAccounts(wallet);
   const problems: string[] = [];
+
+  // Native SOL is not a token account, so fetch it separately and treat wrapped SOL as a holding.
+  try {
+    const solBalance = await getSolBalance(wallet);
+    if (solBalance > 0) {
+      accounts.push({
+        mint: SOL_MINT,
+        amountBase: String(Math.round(solBalance * 1_000_000_000)),
+        decimals: 9,
+        uiAmount: solBalance,
+        tokenProgram: 'native',
+      });
+    }
+  } catch (error) {
+    problems.push(`Native SOL balance unavailable: ${errorMessage(error)}`);
+  }
 
   if (accounts.length > MAX_ASSESSED_MINTS) {
     problems.push(

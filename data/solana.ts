@@ -8,6 +8,7 @@ const SOURCE: SourceName = 'Solana RPC';
 export const TOKEN_PROGRAM_ID = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 export const TOKEN_2022_PROGRAM_ID = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 export const LAMPORTS_PER_SOL = 1_000_000_000;
+export const SOL_MINT = 'So11111111111111111111111111111111111111112';
 
 export interface MintInfo {
   mintAuthority: string | null;
@@ -200,4 +201,9 @@ export async function getWalletTokenAccounts(owner: string): Promise<WalletToken
   if (token2022.status === 'fulfilled') parseTokenAccounts(token2022.value.value, TOKEN_2022_PROGRAM_ID, accounts);
 
   return [...accounts.values()];
+}
+
+export async function getSolBalance(owner: string): Promise<number> {
+ const result = await rpc<{ value: number }>('getBalance', [owner, { commitment: 'confirmed' }], `sol:balance:${owner}`, 30_000);
+ return (result.value ?? 0) / LAMPORTS_PER_SOL;
 }
