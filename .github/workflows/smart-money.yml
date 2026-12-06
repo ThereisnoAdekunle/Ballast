@@ -1,0 +1,20 @@
+name: smart-money
+on:
+  schedule:
+    - cron: '0 */4 * * *'
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npx tsx scripts/smart-money.ts
+        env:
+          TRACKED_MINTS: ${{ secrets.TRACKED_MINTS }}
+          SELL_THRESHOLD_PCT: ${{ secrets.SELL_THRESHOLD_PCT }}
+          SMART_MONEY_WEBHOOK_URL: ${{ secrets.SMART_MONEY_WEBHOOK_URL }}
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
