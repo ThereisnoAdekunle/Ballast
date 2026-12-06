@@ -14,6 +14,7 @@ coverage/
 
 # Ad-hoc probe output stays local; committed demo fixtures live in data/samples/
 data/probe/
+data/smart-money/
 
 # OS / editor
 .DS_Store
