@@ -105,7 +105,7 @@ limitPct={5}
 verdict="CLEAR"
 jupiterImpactPct={{ value: 0.34, source: 'Jupiter', timestampIso: NOW }}
 modelVsQuoteMismatch={false}
-routeLabels={['Meteora DLMM']}
+route={[{ dex: 'Meteora DLMM', ammKey: null, percent: 100 }]}
 expectedOutUsdc="996.60"
 walletConnected={true}
 onResizeToSafe={() => {}}
@@ -120,7 +120,7 @@ limitPct={5}
 verdict="WARN"
 jupiterImpactPct={{ value: 5.71, source: 'Jupiter', timestampIso: NOW }}
 modelVsQuoteMismatch={false}
-routeLabels={['Raydium CLMM']}
+route={[{ dex: 'Raydium CLMM', ammKey: null, percent: 100 }]}
 expectedOutUsdc="4714.50"
 walletConnected={true}
 onResizeToSafe={() => {}}
@@ -135,7 +135,7 @@ limitPct={5}
 verdict="BLOCK"
 jupiterImpactPct={{ value: 19.16, source: 'Jupiter', timestampIso: NOW }}
 modelVsQuoteMismatch={true}
-routeLabels={['Raydium CPMM']}
+route={[{ dex: 'Raydium CPMM', ammKey: null, percent: 100 }]}
 expectedOutUsdc="4042.00"
 walletConnected={true}
 onResizeToSafe={() => {}}

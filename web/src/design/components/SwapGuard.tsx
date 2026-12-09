@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { AttributedValue, ExitLimitPct, Verdict } from '../types/ui';
+import type { AttributedValue, ExitLimitPct, RouteHopView, Verdict } from '../types/ui';
 import { IconBlockOctagon, IconWarnTriangle } from './Icons';
 import { ProvenanceMeta } from './ProvenanceMeta';
 import { VerdictBadge } from './VerdictBadge';
@@ -12,7 +12,8 @@ interface SwapGuardProps {
   verdict: Verdict | null;
   jupiterImpactPct: AttributedValue<number>;
   modelVsQuoteMismatch: boolean;
-  routeLabels?: string[];
+  /** The per-DEX route Jupiter chose for this quote; null when it carried no usable plan. */
+  route?: RouteHopView[] | null;
   expectedOutUsdc?: string | null;
   walletConnected: boolean;
   signing?: boolean;
@@ -30,7 +31,7 @@ export function SwapGuard({
   verdict,
   jupiterImpactPct,
   modelVsQuoteMismatch,
-  routeLabels,
+  route,
   expectedOutUsdc,
   walletConnected,
   signing = false,
@@ -96,22 +97,41 @@ export function SwapGuard({
         </div>
       </div>
 
-      {(routeLabels && routeLabels.length > 0) || expectedOutUsdc ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-bg border border-border rounded-md text-xs font-mono-num text-muted">
-          <span>
-            Route:{' '}
-            <span className="text-text">
-              {routeLabels && routeLabels.length > 0 ? routeLabels.join(' -> ') : 'Unavailable'}
-            </span>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-bg border border-border rounded-md text-xs font-mono-num text-muted">
+        <span>
+          Route:{' '}
+          <span className="text-text">
+            {route && route.length > 0
+              ? route.map((hop, i) => {
+                  const label = `${hop.dex ?? 'Unknown pool'}${hop.percent !== null ? ` ${hop.percent}%` : ''}`;
+                  return (
+                    <span key={`${hop.ammKey ?? label}-${i}`}>
+                      {i > 0 ? ' → ' : ''}
+                      {hop.ammKey ? (
+                        <a
+                          href={`https://solscan.io/account/${hop.ammKey}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline underline-offset-2 hover:text-accent"
+                        >
+                          {label}
+                        </a>
+                      ) : (
+                        label
+                      )}
+                    </span>
+                  );
+                })
+              : 'Unavailable'}
           </span>
-          <span>
-            Estimated proceeds:{' '}
-            <span className="text-text font-medium">
-              {expectedOutUsdc ? `$${expectedOutUsdc} USDC` : 'Unavailable'}
-            </span>
+        </span>
+        <span>
+          Estimated proceeds:{' '}
+          <span className="text-text font-medium">
+            {expectedOutUsdc ? `$${expectedOutUsdc} USDC` : 'Unavailable'}
           </span>
-        </div>
-      ) : null}
+        </span>
+      </div>
 
       {modelVsQuoteMismatch && (
         <div className="flex items-start gap-2.5 p-3 bg-warn-tint border border-warn-border rounded-md text-xs text-warn">

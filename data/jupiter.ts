@@ -123,6 +123,50 @@ export function toBaseUnits(amount: number, decimals: number): string {
   return BigInt(Math.round(amount * 10 ** decimals)).toString();
 }
 
+/** One hop of the route Jupiter chose, as reported by Jupiter itself. Nothing here is inferred. */
+export interface RouteHop {
+/** DEX label Jupiter attached to the hop (e.g. Raydium, Orca, Meteora, PumpSwap). */
+dex: string | null;
+/** Pool / AMM account key the hop routes through. */
+ammKey: string | null;
+/** Share of the route in percent, when Jupiter reports one. */
+percent: number | null;
+inAmount: string | null;
+outAmount: string | null;
+}
+
+/**
+ * Pulls the per-DEX route breakdown out of a Jupiter order. The response field is documented
+ * but its exact shape has drifted between versions, so every field is read defensively and a
+ * hop with neither a DEX label nor an AMM key is dropped. Returns null when the response
+ * carries no usable plan — callers must show that as unavailable, never as a guess.
+ */
+export function extractRoute(order: JupiterOrderResponse): RouteHop[] | null {
+const plan = Array.isArray(order.routePlan) ? order.routePlan : null;
+if (!plan || plan.length === 0) return null;
+
+const hops: RouteHop[] = [];
+for (const entry of plan) {
+if (!entry || typeof entry !== 'object') continue;
+const outer = entry as Record<string, unknown>;
+const info =
+outer.swapInfo && typeof outer.swapInfo === 'object'
+? (outer.swapInfo as Record<string, unknown>)
+: outer;
+const label = [info.label, outer.label].find((v) => typeof v === 'string' && v.length > 0);
+const ammKey = [info.ammKey, outer.ammKey].find((v) => typeof v === 'string' && v.length > 0);
+if (!label && !ammKey) continue;
+hops.push({
+dex: typeof label === 'string' ? label : null,
+ammKey: typeof ammKey === 'string' ? ammKey : null,
+percent: typeof outer.percent === 'number' && Number.isFinite(outer.percent) ? outer.percent : null,
+inAmount: typeof info.inAmount === 'string' ? info.inAmount : null,
+outAmount: typeof info.outAmount === 'string' ? info.outAmount : null,
+});
+}
+return hops.length > 0 ? hops : null;
+}
+
 export interface BuiltOrder extends JupiterOrderResponse {
 /** Base64 serialized transaction. Only present when `taker` was supplied and the route is usable. */
 transaction?: string;

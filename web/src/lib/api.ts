@@ -38,12 +38,23 @@ export interface WalletResponse {
   unassessedMints: string[];
 }
 
+/** One hop of the aggregated route Jupiter chose, as reported by Jupiter itself. */
+export interface GuardRouteHop {
+  dex: string | null;
+  ammKey: string | null;
+  percent: number | null;
+}
+
 export interface GuardQuote {
   inputMint: string;
   outputMint: string;
   sizeUsd: number;
   /** Cost implied by the live Jupiter route, in percent. Null when none was requested or it failed. */
   quoteCostPct: number | null;
+  /** Per-DEX route Jupiter chose; null when the response carried no usable plan. */
+  route?: GuardRouteHop[] | null;
+  /** USDC out in base units (6 decimals); null when no quote was produced. */
+  outAmount?: string | null;
   note: string | null;
   fetchedAt: string;
 }

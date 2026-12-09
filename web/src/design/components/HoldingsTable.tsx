@@ -5,6 +5,8 @@ import { VerdictBadge } from './VerdictBadge';
 interface HoldingsTableProps {
   rows: WalletHoldingRow[];
   onCheckHolding: (mint: string, sizeUsd: number) => void;
+  /** Called when the user clicks the token cell to open a position's detail. */
+  onSelectRow?: (row: WalletHoldingRow) => void;
 }
 
 type SortKey = 'value' | 'exitCost' | 'stress50';
@@ -19,7 +21,7 @@ function fmtPct(val: number | null): string {
   return `${val.toFixed(2)}%`;
 }
 
-export function HoldingsTable({ rows, onCheckHolding }: HoldingsTableProps) {
+export function HoldingsTable({ rows, onCheckHolding, onSelectRow }: HoldingsTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('value');
 
   if (rows.length === 0) {
@@ -90,10 +92,23 @@ export function HoldingsTable({ rows, onCheckHolding }: HoldingsTableProps) {
               className="hover:bg-surface-hover interactive-transition"
             >
               <td className="py-3 px-4">
-                <div className="text-sm font-semibold text-text">{row.symbol}</div>
-                <div className="text-xs font-mono-num text-text-quiet">
-                  {row.mint.slice(0, 4)}…{row.mint.slice(-4)}
-                </div>
+                {onSelectRow ? (
+                  <button type="button" onClick={() => onSelectRow(row)} className="text-left group">
+                    <div className="text-sm font-semibold text-text group-hover:text-accent interactive-transition">
+                      {row.symbol}
+                    </div>
+                    <div className="text-xs font-mono-num text-text-quiet">
+                      {row.mint.slice(0, 4)}…{row.mint.slice(-4)}
+                    </div>
+                  </button>
+                ) : (
+                  <>
+                    <div className="text-sm font-semibold text-text">{row.symbol}</div>
+                    <div className="text-xs font-mono-num text-text-quiet">
+                      {row.mint.slice(0, 4)}…{row.mint.slice(-4)}
+                    </div>
+                  </>
+                )}
               </td>
               <td className="py-3 px-4 text-sm font-mono-num text-right text-text">
                 {fmtUsd(row.balanceUsd.value)}

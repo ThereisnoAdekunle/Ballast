@@ -3,6 +3,13 @@ export type Verdict = 'CLEAR' | 'WARN' | 'BLOCK';
 export type ExitLimitPct = 2 | 5 | 10;
 export type StressCase = 'base' | 'drop30' | 'drop50';
 
+/** One hop of the aggregated route Jupiter chose, as reported by Jupiter itself. */
+export interface RouteHopView {
+  dex: string | null;
+  ammKey: string | null;
+  percent: number | null;
+}
+
 export interface AttributedValue<T = string> {
   value: T | null;
   source: DataSource;

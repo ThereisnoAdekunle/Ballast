@@ -1,7 +1,7 @@
 export { getTokenSnapshot, SOLANA_NETWORK } from './snapshot.js';
 export { getWalletTokenAccounts, isLikelyAddress } from './solana.js';
 export { getOnchainToken, getOnchainTokensMulti, getTopHolders, getSolPriceUsd, getTrendingPools, type TrendingPool } from './coingecko.js';
-export { getOrder, buildOrder, executeOrder, impliedExitCostPct, toBaseUnits, SOL_MINT, USDC_MINT, USDC_DECIMALS } from './jupiter.js';
+export { getOrder, buildOrder, executeOrder, extractRoute, impliedExitCostPct, toBaseUnits, SOL_MINT, USDC_MINT, USDC_DECIMALS, type RouteHop } from './jupiter.js';
 export { buildSnapshot, holderConcentration, parseNumeric, selectPrimaryPool } from './normalize.js';
 export { DataUnavailableError, ConfigError, HttpError, errorMessage } from './errors.js';
 export { env, hasCoinGeckoKey, demoMode } from './env.js';

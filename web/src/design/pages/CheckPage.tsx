@@ -458,6 +458,12 @@ Cycling trending tokens · type a mint to stop
             limitPct={limitPct}
             verdict={designVerdict}
             jupiterImpactPct={{ value: quote.quoteCostPct, source: 'Jupiter', timestampIso: quote.fetchedAt }}
+            route={quote.route ?? null}
+            expectedOutUsdc={
+              quote.outAmount
+                ? (Number(quote.outAmount) / 1_000_000).toLocaleString(undefined, { maximumFractionDigits: 2 })
+                : null
+            }
             modelVsQuoteMismatch={guard.mismatch}
             walletConnected={wallet !== null}
             signing={signing}

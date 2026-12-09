@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { PortfolioRow } from '@core/types';
 import { getWallet, type WalletResponse } from '../../lib/api';
 import type { ConnectedWallet } from '../../lib/wallet';
 import { usd } from '../../lib/format';
 import { loadSettings, saveSettings, loadHistory } from '../lib/storage';
 import { HoldingsTable } from '../components/HoldingsTable';
+import { HoldingDetail } from '../components/HoldingDetail';
 import { StatValue } from '../components/StatValue';
 import { IconWallet } from '../components/Icons';
 import type { ExitLimitPct, HistoryEntry, StressCase, WalletHoldingRow } from '../types/ui';
@@ -59,7 +60,13 @@ export function WalletPage({
   onConnect: () => void;
   onCheckHolding: (mint: string, sizeUsd: number) => void;
 }) {
-  const walletKey = wallet?.address ?? 'demo';
+  // A pasted address works exactly like a connected one — Ballast only ever reads public balances.
+  const [pastedAddress, setPastedAddress] = useState<string | null>(null);
+  const [addressInput, setAddressInput] = useState('');
+  const [addressError, setAddressError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<WalletHoldingRow | null>(null);
+  const effectiveAddress = wallet?.address ?? pastedAddress;
+  const walletKey = effectiveAddress ?? 'demo';
   const [limitPct, setLimitPct] = useState<ExitLimitPct>(() => loadSettings(walletKey).defaultLimitPct);
   const [data, setData] = useState<WalletResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -71,14 +78,14 @@ export function WalletPage({
   }, [walletKey]);
 
   useEffect(() => {
-    if (!wallet) {
+    if (!effectiveAddress) {
       setData(null);
       return;
     }
     const controller = new AbortController();
     setBusy(true);
     setError(null);
-    getWallet(wallet.address, limitPct, controller.signal)
+    getWallet(effectiveAddress, limitPct, controller.signal)
       .then((response) => {
         setData(response);
         setBusy(false);
@@ -91,26 +98,49 @@ export function WalletPage({
       });
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wallet?.address, limitPct]);
+  }, [effectiveAddress, limitPct]);
 
   const rows = useMemo<WalletHoldingRow[]>(
     () => (data ? data.portfolio.rows.map(toHoldingRow) : []),
     [data],
   );
 
+  // Follow the live row so the modal reflects a fresh fetch, falling back to the clicked snapshot.
+  const selectedRow = selected ? rows.find((r) => r.mint === selected.mint) ?? selected : null;
+
+  function submitAddress(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = addressInput.trim();
+    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(trimmed)) {
+      setAddressError('That does not look like a Solana address.');
+      return;
+    }
+    setAddressError(null);
+    setPastedAddress(trimmed);
+    setAddressInput('');
+  }
+
+  function clearPasted() {
+    setPastedAddress(null);
+    setAddressInput('');
+    setAddressError(null);
+    setData(null);
+    setSelected(null);
+  }
+
   function changeLimit(next: ExitLimitPct) {
     setLimitPct(next);
     saveSettings(walletKey, { ...loadSettings(walletKey), defaultLimitPct: next });
   }
 
-  if (!wallet) {
+  if (!effectiveAddress) {
     return (
       <main className="max-w-[1240px] mx-auto px-4 sm:px-6 py-16 flex flex-col items-center gap-4 text-center">
         <IconWallet className="w-8 h-8 text-text-quiet" />
-        <h1 className="text-xl font-semibold text-text">Connect a wallet to review your holdings</h1>
+        <h1 className="text-xl font-semibold text-text">Connect a wallet or paste an address</h1>
         <p className="text-sm text-muted max-w-prose">
-          Ballast reads your SPL token balances and models the exit cost of each position. Your key
-          never leaves your wallet.
+          Ballast reads SPL token balances and models the exit cost of each position. Pasting a
+          public address is enough; your key is never needed.
         </p>
         <button
           type="button"
@@ -119,6 +149,27 @@ export function WalletPage({
         >
           Connect wallet
         </button>
+        <form onSubmit={submitAddress} className="w-full max-w-md flex flex-col gap-2 mt-4">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={addressInput}
+              onChange={(e) => setAddressInput(e.target.value)}
+              placeholder="Paste a Solana wallet address"
+              spellCheck={false}
+              autoComplete="off"
+              className="flex-1 h-11 px-3 bg-surface border border-border rounded-lg text-sm text-text placeholder:text-text-quiet focus:outline-none focus:border-accent-border interactive-transition"
+            />
+            <button
+              type="submit"
+              disabled={!addressInput.trim()}
+              className="h-11 px-4 bg-surface-elevated border border-border-strong text-sm font-medium text-text rounded-lg disabled:opacity-50 hover:border-accent-border interactive-transition"
+            >
+              Load holdings
+            </button>
+          </div>
+          {addressError && <p className="text-xs text-block text-left">{addressError}</p>}
+        </form>
       </main>
     );
   }
@@ -131,7 +182,16 @@ export function WalletPage({
         <div className="flex flex-col gap-1.5">
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-text">My wallet</h1>
           <span className="text-xs font-mono-num text-text-quiet">
-            {wallet.name} · {wallet.address.slice(0, 4)}…{wallet.address.slice(-4)}
+            {wallet ? wallet.name : 'Pasted address'} · {effectiveAddress.slice(0, 4)}…{effectiveAddress.slice(-4)}
+            {!wallet && (
+              <button
+                type="button"
+                onClick={clearPasted}
+                className="ml-2 underline underline-offset-2 hover:text-text interactive-transition"
+              >
+                change
+              </button>
+            )}
           </span>
         </div>
         <div className="flex items-center gap-1 p-1 bg-bg border border-border rounded-lg">
@@ -181,7 +241,18 @@ export function WalletPage({
         </section>
       )}
 
-      <HoldingsTable rows={rows} onCheckHolding={onCheckHolding} />
+      <HoldingsTable rows={rows} onCheckHolding={onCheckHolding} onSelectRow={setSelected} />
+
+      {selectedRow && (
+        <HoldingDetail
+          row={selectedRow}
+          onClose={() => setSelected(null)}
+          onCheck={(mint, sizeUsd) => {
+            setSelected(null);
+            onCheckHolding(mint, sizeUsd);
+          }}
+        />
+      )}
 
       {data && data.unassessedMints.length > 0 && (
         <p className="text-xs text-muted">

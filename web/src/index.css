@@ -36,7 +36,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  /* No background here: an opaque body background paints over the fixed z-index:-1
+  ambient mesh. html's background propagates to the canvas and sits below everything. */
   color: var(--text);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-variant-numeric: tabular-nums;

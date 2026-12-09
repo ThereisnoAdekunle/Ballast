@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type { TokenSnapshot } from '../core/types.js';
 import { assessExitRisk } from '../core/engine.js';
 import { guardSwap } from '../core/guard.js';
-import { ConfigError, DataUnavailableError, demoMode, errorMessage, env, buildOrder, executeOrder, getOrder, getTrendingPools, getTokenSnapshot, getWalletPortfolio, hasCoinGeckoKey, impliedExitCostPct, isLikelyAddress, listSamples, loadModel, loadSample, toBaseUnits, USDC_DECIMALS, USDC_MINT } from '../data/index.js';
+import { ConfigError, DataUnavailableError, demoMode, errorMessage, env, buildOrder, executeOrder, extractRoute, getOrder, getTrendingPools, getTokenSnapshot, getWalletPortfolio, hasCoinGeckoKey, impliedExitCostPct, isLikelyAddress, listSamples, loadModel, loadSample, toBaseUnits, USDC_DECIMALS, USDC_MINT, type RouteHop } from '../data/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(here, '../web/dist');
@@ -227,6 +227,8 @@ app.get('/api/risk/:mint/curve', async (req, res, next) => {
 
  let quoteCostPct: number | null = null;
  let quoteNote: string | null = null;
+ let route: RouteHop[] | null = null;
+ let outAmount: string | null = null;
 
  const price = snapshot.priceUsd.value;
  const decimals = snapshot.decimals.value;
@@ -243,6 +245,8 @@ app.get('/api/risk/:mint/curve', async (req, res, next) => {
  slippageBps: 50,
  });
  quoteCostPct = impliedExitCostPct(order.outAmount, sizeUsd, 1, USDC_DECIMALS);
+ route = extractRoute(order);
+ outAmount = order.outAmount;
  } catch (error) {
  quoteNote = `Jupiter could not quote this swap: ${errorMessage(error)}`;
  }
@@ -266,6 +270,10 @@ app.get('/api/risk/:mint/curve', async (req, res, next) => {
  outputMint: USDC_MINT,
  sizeUsd,
  quoteCostPct,
+ /** Per-DEX route Jupiter chose; null when the response carried no usable plan. */
+ route,
+ /** USDC out of the quote in base units (6 decimals); null when no quote was produced. */
+ outAmount,
  note: quoteNote,
  fetchedAt: new Date().toISOString(),
  },

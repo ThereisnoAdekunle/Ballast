@@ -61,3 +61,29 @@ export function clearHistory(walletKey: string): void {
     // ignore
   }
 }
+
+const BASIS_KEY_PREFIX = 'ballast:basis:';
+
+/**
+ * What the user says they paid for a position, in USD, or null when they have not entered one.
+ * Acquisition cost is not on-chain data, so Ballast only ever knows what the user types here.
+ */
+export function loadBasis(mint: string): number | null {
+  try {
+    const raw = localStorage.getItem(`${BASIS_KEY_PREFIX}${mint}`);
+    if (raw === null) return null;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveBasis(mint: string, usd: number | null): void {
+  try {
+    if (usd === null) localStorage.removeItem(`${BASIS_KEY_PREFIX}${mint}`);
+    else localStorage.setItem(`${BASIS_KEY_PREFIX}${mint}`, String(usd));
+  } catch {
+    // ignore storage quota errors
+  }
+}
