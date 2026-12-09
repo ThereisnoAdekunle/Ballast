@@ -1,39 +1,37 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import type { Health } from './lib/api';
 import { getHealth } from './lib/api';
-import { readSettings, writeSettings, type Settings } from './lib/settings';
-import type { ConnectedWallet } from './lib/wallet';
-import { WalletMenu } from './components/WalletMenu';
-import { Alerts } from './screens/Alerts';
-import { Check } from './screens/Check';
-import { Design } from './screens/Design';
-import { HowItWorks } from './screens/HowItWorks';
-import { Landing } from './screens/Landing';
-import { Portfolio } from './screens/Portfolio';
-import { Services } from './screens/Services';
-import { Wallet } from './screens/Wallet';
-import { useLenis } from './hooks/useLenis';
+import {
+  connectWallet,
+  listWallets,
+  onWalletsChanged,
+  type ConnectedWallet,
+  type WalletOption,
+} from './lib/wallet';
+import { Navbar, type AppRoute } from './design/components/Navbar';
+import { CheckPage } from './design/pages/CheckPage';
+import { WalletPage } from './design/pages/WalletPage';
+import { HowItWorksPage } from './design/pages/HowItWorksPage';
+import { DesignGallery } from './design/pages/DesignGallery';
 
-type Route = 'landing' | 'check' | 'wallet' | 'portfolio' | 'how' | 'design' | 'services' | 'alerts';
+function routeFromHash(hash: string): AppRoute {
+  if (hash.startsWith('#/wallet')) return '/wallet';
+  if (hash.startsWith('#/how')) return '/how-it-works';
+  if (hash.startsWith('#/design')) return '/design';
+  return '/';
+}
 
-const NAV: { route: Route; label: string; hash: string }[] = [
-  { route: 'check', label: 'Check', hash: '#/check' },
-  { route: 'wallet', label: 'My Wallet', hash: '#/wallet' },
- { route: 'portfolio', label: 'Portfolio', hash: '#/portfolio' },
-  { route: 'how', label: 'How it works', hash: '#/how' },
-  { route: 'services', label: 'Services', hash: '#/services' },
-{ route: 'alerts', label: 'Alerts', hash: '#/alerts' },
-];
-
-function routeFromHash(hash: string): Route {
-  if (hash === '' || hash === '#' || hash === '#/' || hash.startsWith('#/landing')) return 'landing';
-  if (hash.startsWith('#/wallet')) return 'wallet';
-if (hash.startsWith('#/portfolio')) return 'portfolio';
-  if (hash.startsWith('#/how')) return 'how';
-  if (hash.startsWith('#/design')) return 'design';
-  if (hash.startsWith('#/services')) return 'services';
-if (hash.startsWith('#/alerts')) return 'alerts';
-  return 'check';
+function hashForRoute(route: AppRoute): string {
+  switch (route) {
+    case '/wallet':
+      return '#/wallet';
+    case '/how-it-works':
+      return '#/how';
+    case '/design':
+      return '#/design';
+    default:
+      return '#/check';
+  }
 }
 
 function initialTheme(): 'dark' | 'light' {
@@ -46,17 +44,160 @@ function initialTheme(): 'dark' | 'light' {
   return 'dark';
 }
 
+function short(address: string): string {
+  return `${address.slice(0, 4)}…${address.slice(-4)}`;
+}
+
+/** Design-styled wallet control + theme toggle for the navbar's right slot. */
+function WalletControl({
+  wallet,
+  onWallet,
+  openSignal,
+  theme,
+  onToggleTheme,
+}: {
+  wallet: ConnectedWallet | null;
+  onWallet: (wallet: ConnectedWallet | null) => void;
+  openSignal: number;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
+}) {
+  const [options, setOptions] = useState<WalletOption[]>(() => listWallets());
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (openSignal > 0) setOpen(true);
+  }, [openSignal]);
+
+  useEffect(() => {
+    const refresh = () => setOptions(listWallets());
+    refresh();
+    return onWalletsChanged(refresh);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointer(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  async function connect(id: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      const connected = await connectWallet(id);
+      onWallet(connected);
+      setOpen(false);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function disconnect() {
+    const current = wallet;
+    onWallet(null);
+    setOpen(false);
+    try {
+      await current?.disconnect();
+    } catch {
+      // A wallet that refuses to disconnect still drops out of this page.
+    }
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      {wallet ? (
+        <div className="inline-flex items-center gap-2 border border-border-strong bg-surface-elevated rounded-lg px-3 py-1.5">
+          <span className="text-xs font-mono-num text-text" title={`${wallet.name} · ${wallet.address}`}>
+            {short(wallet.address)}
+          </span>
+          <button
+            type="button"
+            onClick={() => void disconnect()}
+            className="text-xs text-muted hover:text-text pl-1.5 border-l border-border interactive-transition"
+          >
+            Exit
+          </button>
+        </div>
+      ) : (
+        <div className="relative" ref={rootRef}>
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-haspopup="menu"
+            className="h-9 px-3 rounded-lg border border-accent-border bg-accent-tint text-xs font-medium text-accent interactive-transition"
+          >
+            Connect wallet
+          </button>
+          {open && (
+            <div
+              role="menu"
+              aria-label="Wallets"
+              className="absolute right-0 z-20 mt-2 w-60 rounded-lg border border-border bg-surface-elevated p-1 shadow-lg"
+            >
+              {options.length === 0 && (
+                <p className="px-2 py-2 text-xs text-muted">
+                  No Solana wallet found. Install a Wallet Standard wallet such as Phantom or Solflare,
+                  then reopen this menu.
+                </p>
+              )}
+              {options.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="menuitem"
+                  disabled={busy}
+                  onClick={() => void connect(option.id)}
+                  className="flex min-h-10 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-text hover:bg-surface-hover disabled:opacity-50 interactive-transition"
+                >
+                  {option.icon ? (
+                    <img src={option.icon} alt="" width={20} height={20} className="rounded" />
+                  ) : null}
+                  {option.name}
+                </button>
+              ))}
+              {busy && <p className="px-2 py-1 text-xs text-muted">Waiting for the wallet…</p>}
+              {error && <p className="px-2 py-1 text-xs text-block">{error}</p>}
+            </div>
+          )}
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={onToggleTheme}
+        aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+        className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-border text-xs text-muted hover:text-text hover:border-border-strong interactive-transition"
+      >
+        {theme === 'dark' ? 'Light' : 'Dark'}
+      </button>
+    </div>
+  );
+}
+
 export default function App() {
-  useLenis();
- const [health, setHealth] = useState<Health | null>(null);
+  const [health, setHealth] = useState<Health | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
-  const [route, setRoute] = useState<Route>(() => routeFromHash(window.location.hash));
+  const [route, setRoute] = useState<AppRoute>(() => routeFromHash(window.location.hash));
   const [theme, setTheme] = useState<'dark' | 'light'>(initialTheme);
-const [settings, setSettings] = useState<Settings>(readSettings);
-const [wallet, setWallet] = useState<ConnectedWallet | null>(null);
-const [connectSignal, setConnectSignal] = useState(0);
-const [scrolled, setScrolled] = useState(false);
-const [readProgress, setReadProgress] = useState(0);
+  const [wallet, setWallet] = useState<ConnectedWallet | null>(null);
+  const [connectSignal, setConnectSignal] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -87,147 +228,72 @@ const [readProgress, setReadProgress] = useState(0);
     }
   }, [theme]);
 
-useEffect(() => {
-writeSettings(settings);
-}, [settings]);
+  function navigate(next: AppRoute) {
+    window.location.hash = hashForRoute(next);
+    setRoute(next);
+    window.scrollTo({ top: 0 });
+  }
 
-useEffect(() => {
-function onScroll() {
-const y = window.scrollY;
-setScrolled(y > 12);
-const doc = document.documentElement;
-const max = doc.scrollHeight - doc.clientHeight;
-setReadProgress(max > 0 ? Math.min(1, y / max) : 0);
-}
-onScroll();
-window.addEventListener('scroll', onScroll, { passive: true });
-return () => window.removeEventListener('scroll', onScroll);
-}, []);
+  function openWallet() {
+    setConnectSignal((value) => value + 1);
+  }
+
+  function checkHolding(mint: string, sizeUsd: number) {
+    window.location.hash = `#/check?mint=${encodeURIComponent(mint)}&size=${Math.round(sizeUsd)}`;
+    setRoute('/');
+    window.scrollTo({ top: 0 });
+  }
 
   return (
-    <div className="min-h-dvh">
-      <div
-aria-hidden="true"
-className="fixed left-0 top-0 z-50 h-[3px] bg-[var(--accent)] transition-[width] duration-150"
-style={{ width: `${readProgress * 100}%` }}
-/>
-<header
-className={`sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--bg)] transition-all ${
-scrolled ? 'py-1.5 shadow-sm' : 'py-0'
-}`}
->
-        <div className={`mx-auto flex max-w-[1180px] flex-wrap items-center gap-3 px-4 sm:px-6 ${scrolled ? 'py-2' : 'py-3'}`}>
-          <a href="#/" className="flex items-center gap-2.5 rounded-[var(--radius-s)]">
-            <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
-              <path
-                d="M14 2 24 6v8c0 6-4.2 10.2-10 12C8.2 24.2 4 20 4 14V6z"
-                fill="none"
-                stroke="var(--accent)"
-                strokeWidth="2"
-              />
-              <path
-                d="M9 10c2 0 3 3 5 5s3 2 5 1"
-                fill="none"
-                stroke="var(--accent)"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="text-base font-medium tracking-tight">Tailguard</span>
-            <span className="hidden text-xs text-[var(--muted)] sm:inline">
-              know what leaving costs
-            </span>
-          </a>
-
-          <nav aria-label="Primary" className="flex items-center gap-1 sm:ml-4">
-            {NAV.map((item) => {
-              const active = route === item.route;
-              return (
-                <a
-                  key={item.route}
-                  href={item.hash}
-                  aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-11 items-center rounded-[var(--radius-s)] px-3 text-sm ${
-                    active ? 'bg-[var(--raised)] font-medium' : 'text-[var(--muted)] hover:text-[var(--text)]'
-                  }`}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-          </nav>
-
-          <div className="ml-auto flex items-center gap-2">
-            <WalletMenu wallet={wallet} onWallet={setWallet} openSignal={connectSignal} />
-            <span className="hidden text-xs text-[var(--muted)] md:inline">
-              {health
-                ? health.mode === 'demo'
-                  ? 'Demo data'
-                  : 'Live data'
-                : healthError
-                  ? 'API unreachable'
-                  : 'Connecting…'}
-            </span>
-            <button
-              type="button"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-s)] border border-[var(--line)] text-sm"
-            >
-              {theme === 'dark' ? '☀' : '☾'}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {health?.mode === 'demo' && (
-        <div className="border-b border-[var(--warn)] bg-[var(--warn-bg)]">
-          <div className="mx-auto max-w-[1180px] px-4 py-3 text-sm sm:px-6">
-            <strong>Demo data.</strong> {health.demoNote}
-            {health.samples.length === 0 && ' No samples are recorded yet — run the probe with --save.'}
-          </div>
-        </div>
-      )}
+    <div className="min-h-dvh bg-bg text-text">
+      <Navbar
+        route={route}
+        onNavigate={navigate}
+        isDemoMode={health?.mode === 'demo'}
+        rightSlot={
+          <WalletControl
+            wallet={wallet}
+            onWallet={setWallet}
+            openSignal={connectSignal}
+            theme={theme}
+            onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          />
+        }
+      />
 
       {healthError && (
-        <div className="border-b border-[var(--block)] bg-[var(--block-bg)]">
-          <div className="mx-auto max-w-[1180px] px-4 py-3 text-sm sm:px-6">
+        <div className="border-b border-border bg-surface">
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-6 py-3 text-sm text-block">
             <strong>The API is not answering.</strong> {healthError} Start it with{' '}
             <code className="mono">npm run dev</code>.
           </div>
         </div>
       )}
 
-      <main className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6">
-        {route === 'landing' && <Landing />}
-        {route === 'check' && (
-          <Check
-            health={health}
-            defaultLimitPct={settings.limitPct}
-            stressDropPct={settings.stressDropPct}
-            wallet={wallet}
-            onRequestConnect={() => setConnectSignal((value) => value + 1)}
-          />
-        )}
-        {route === 'services' && <Services />}
-{route === 'alerts' && <Alerts />}
-        {route === 'wallet' && (
-          <Wallet health={health} settings={settings} onSettings={setSettings} />
-        )}
-        {route === 'portfolio' && <Portfolio settings={settings} />}
-        {route === 'how' && <HowItWorks />}
-        {route === 'design' && <Design />}
-      </main>
+      {health?.mode === 'demo' && health.demoNote && (
+        <div className="border-b border-border bg-surface">
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-6 py-3 text-sm text-muted">
+            <strong className="text-text">Demo data.</strong> {health.demoNote}
+          </div>
+        </div>
+      )}
 
-      <footer className="mx-auto mt-8 max-w-[1180px] px-4 pb-8 text-xs text-[var(--muted)] sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-4">
+      {route === '/' && <CheckPage health={health} wallet={wallet} onRequestConnect={openWallet} />}
+      {route === '/wallet' && (
+        <WalletPage wallet={wallet} onConnect={openWallet} onCheckHolding={checkHolding} />
+      )}
+      {route === '/how-it-works' && <HowItWorksPage />}
+      {route === '/design' && <DesignGallery />}
+
+      <footer className="mx-auto mt-8 max-w-[1240px] px-4 pb-8 text-xs text-muted sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
           <span>
-            Data: CoinGecko onchain · Solana RPC · Jupiter. Every figure is labelled with its source
-            and timestamp. Missing data is shown as unavailable, never as zero.
+            Data: CoinGecko onchain · Solana RPC · Jupiter. Every figure is labelled with its source and
+            timestamp. Missing data is shown as Unavailable, never as zero.
           </span>
-          <a href="#/design" className="underline underline-offset-2">
+          <button type="button" onClick={() => navigate('/design')} className="underline underline-offset-2">
             Design system
-          </a>
+          </button>
         </div>
       </footer>
     </div>

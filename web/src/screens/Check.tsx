@@ -65,6 +65,9 @@ const [curve, setCurve] = useState<CurveResponse | null>(null);
       getGuard(submittedMint, sizeUsd, limitPct, confirmed, controller.signal)
         .then((response) => {
           setData(response);
+getCurve(submittedMint, limitPct, controller.signal)
+.then((curveResponse) => setCurve(curveResponse))
+.catch(() => setCurve(null));
           setBusy(false);
         })
         .catch((cause: unknown) => {

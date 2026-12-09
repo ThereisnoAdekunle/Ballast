@@ -2,6 +2,33 @@
 @import './styles/motion.css';
 @import 'tailwindcss';
 
+/* Map the scratch design's semantic token names (bg, surface, accent, clear, warn, block,
+   …) onto the CSS variables in styles/tokens.css so classes like bg-surface-elevated,
+   text-muted, border-block-border, bg-accent-tint work under Tailwind v4. */
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover: var(--surface-hover);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-text-quiet: var(--text-quiet);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-border: var(--accent-border);
+  --color-clear: var(--clear);
+  --color-clear-tint: var(--clear-tint);
+  --color-clear-border: var(--clear-border);
+  --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+  --color-warn-border: var(--warn-border);
+  --color-block: var(--block);
+  --color-block-tint: var(--block-tint);
+  --color-block-border: var(--block-border);
+}
+
 html {
   color-scheme: light dark;
   background: var(--bg);
