@@ -161,7 +161,7 @@ setSubmittedMint(DEFAULT_MINT);
         .then((response) => {
           setData(response);
 // Rotation checks are page motion, not user decisions; keep them out of history.
-if (rotating) return;
+if (rotating) { setBusy(false); return; }
           setBusy(false);
           appendHistory(walletKey, {
             timestampIso: new Date().toISOString(),
@@ -199,7 +199,9 @@ return () => controller.abort();
 }, []);
 
 useEffect(() => {
-if (paused || trending.length < 2) return;
+// Wait for the current check to settle before advancing: a rotation that aborts
+// the in-flight check would leave the page blank when checks outlive ROTATE_MS.
+if (paused || busy || trending.length < 2) return;
 const timer = window.setTimeout(() => {
 const next = (rotateIndex + 1) % trending.length;
 const entry = trending[next];
@@ -210,7 +212,7 @@ setMint(entry.mint);
 setSubmittedMint(entry.mint);
 }, ROTATE_MS);
 return () => window.clearTimeout(timer);
-}, [paused, trending, rotateIndex]);
+}, [paused, busy, trending, rotateIndex]);
 
 function pauseRotation() {
 setPaused(true);
