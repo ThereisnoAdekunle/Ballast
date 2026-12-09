@@ -4,9 +4,11 @@ import type { ModelInfo, Signal, SignalStatus, Verdict } from '@core/types';
 import {
   executeSwap,
   getGuard,
+getTrending,
   prepareSwap,
   SwapRequestError,
   type GuardResponse,
+type TrendingEntry,
   type Health,
 } from '../../lib/api';
 import { base64ToBytes, bytesToBase64, type ConnectedWallet } from '../../lib/wallet';
@@ -24,6 +26,8 @@ const DEBOUNCE_MS = 280;
 const LIMITS: ExitLimitPct[] = [2, 5, 10];
 // Bonk — the marquee long-tail token, loaded on arrival so the page shows real output before any wallet connects.
 const DEFAULT_MINT = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
+// While the user is idle, the Check screen advances to the next trending mint every ROTATE_MS.
+const ROTATE_MS = 5000;
 
 function toDesignVerdict(v: Verdict): DesignVerdict | null {
   return v === 'UNAVAILABLE' ? null : v;
@@ -108,6 +112,10 @@ export function CheckPage({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
+const [trending, setTrending] = useState<TrendingEntry[]>([]);
+const [rotateIndex, setRotateIndex] = useState(0);
+const [rotating, setRotating] = useState(false);
+const [paused, setPaused] = useState(false);
 
   const [signing, setSigning] = useState(false);
   const [swapStatus, setSwapStatus] = useState<{ type: 'ok' | 'error'; message: string; txSig?: string } | null>(null);
@@ -122,6 +130,8 @@ export function CheckPage({
     const m = params.get('mint');
     const s = params.get('size');
     if (m) {
+// A deep-linked mint is the user's own choice; never rotate it away.
+setPaused(true);
       setMint(m);
       setSubmittedMint(m);
 } else {
@@ -150,6 +160,8 @@ setSubmittedMint(DEFAULT_MINT);
       getGuard(submittedMint, sizeUsd, limitPct, false, controller.signal)
         .then((response) => {
           setData(response);
+// Rotation checks are page motion, not user decisions; keep them out of history.
+if (rotating) return;
           setBusy(false);
           appendHistory(walletKey, {
             timestampIso: new Date().toISOString(),
@@ -176,6 +188,35 @@ setSubmittedMint(DEFAULT_MINT);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [submittedMint, sizeUsd, limitPct, reloadToken]);
 
+// Trending rotation: fetch the hot-mint list once, then advance every ROTATE_MS until the
+// user interacts. A failed fetch simply means no rotation; the check errors surface it.
+useEffect(() => {
+const controller = new AbortController();
+getTrending(controller.signal)
+.then((response) => setTrending(response.entries))
+.catch(() => setTrending([]));
+return () => controller.abort();
+}, []);
+
+useEffect(() => {
+if (paused || trending.length < 2) return;
+const timer = window.setTimeout(() => {
+const next = (rotateIndex + 1) % trending.length;
+const entry = trending[next];
+if (!entry) return;
+setRotateIndex(next);
+setRotating(true);
+setMint(entry.mint);
+setSubmittedMint(entry.mint);
+}, ROTATE_MS);
+return () => window.clearTimeout(timer);
+}, [paused, trending, rotateIndex]);
+
+function pauseRotation() {
+setPaused(true);
+setRotating(false);
+}
+
   const assessment = data?.assessment ?? null;
   const guard = data?.guard ?? null;
   const quote = data?.quote ?? null;
@@ -194,6 +235,7 @@ setSubmittedMint(DEFAULT_MINT);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+pauseRotation();
     const trimmed = mint.trim();
     if (!trimmed) return;
     setSubmittedMint(trimmed);
@@ -201,6 +243,7 @@ setSubmittedMint(DEFAULT_MINT);
   }
 
   function changeSize(next: number) {
+pauseRotation();
     if (!Number.isFinite(next) || next <= 0) return;
     setSizeUsd(next);
     setSizeInput(String(Math.round(next)));
@@ -271,7 +314,7 @@ setSubmittedMint(DEFAULT_MINT);
           <input
             type="text"
             value={mint}
-            onChange={(e) => setMint(e.target.value)}
+            onChange={(e) => { setMint(e.target.value); pauseRotation(); }}
             placeholder="Token mint address"
             spellCheck={false}
             autoComplete="off"
@@ -284,7 +327,7 @@ setSubmittedMint(DEFAULT_MINT);
             type="text"
             inputMode="numeric"
             value={sizeInput}
-            onChange={(e) => setSizeInput(e.target.value.replace(/[^0-9]/g, ''))}
+            onChange={(e) => { setSizeInput(e.target.value.replace(/[^0-9]/g, '')); pauseRotation(); }}
             onBlur={() => changeSize(Number(sizeInput))}
             placeholder="Size"
             className="w-full h-11 pl-7 pr-3 bg-surface border border-border rounded-lg text-sm font-mono-num text-text placeholder:text-text-quiet focus:outline-none focus:border-accent-border interactive-transition"
@@ -305,7 +348,13 @@ setSubmittedMint(DEFAULT_MINT);
         </div>
       )}
 
-      {error && (
+      {rotating && trending.length >= 2 && (
+<div className="text-xs text-text-quiet">
+Cycling trending tokens · {rotateIndex + 1}/{trending.length} · type a mint to stop
+</div>
+)}
+
+{error && (
         <div className="px-4 py-3 bg-surface border border-border rounded-lg text-sm text-block">
           {error}
         </div>
@@ -318,8 +367,8 @@ setSubmittedMint(DEFAULT_MINT);
       )}
 
       {assessment && snapshot && guard && quote && (
-        <>
-          <section className="flex flex-col gap-4">
+<div key={snapshot.mint} className="flex flex-col gap-8 verdict-enter">
+                  <section className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <h2 className="text-lg font-semibold text-text">{symbolLabel}</h2>
@@ -332,7 +381,7 @@ setSubmittedMint(DEFAULT_MINT);
                   <button
                     key={l}
                     type="button"
-                    onClick={() => setLimitPct(l)}
+                    onClick={() => { setLimitPct(l); pauseRotation(); }}
                     className={`px-2.5 py-1 text-xs font-mono-num rounded-md interactive-transition ${
                       limitPct === l
                         ? 'bg-accent-tint text-accent border border-accent-border font-medium'
@@ -344,7 +393,7 @@ setSubmittedMint(DEFAULT_MINT);
                 ))}
                 <button
                   type="button"
-                  onClick={() => setReloadToken((t) => t + 1)}
+                  onClick={() => { pauseRotation(); setReloadToken((t) => t + 1); }}
                   className="ml-1 p-1.5 text-muted hover:text-text interactive-transition"
                   aria-label="Refresh"
                 >
@@ -417,7 +466,7 @@ setSubmittedMint(DEFAULT_MINT);
           />
 
           <SignalsList rows={signalRows} />
-        </>
+        </div>
       )}
     </main>
   );

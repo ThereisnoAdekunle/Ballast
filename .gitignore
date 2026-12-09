@@ -23,3 +23,6 @@ Thumbs.db
 
 .vercel
 .env*
+
+# Agent worktrees are local scratch, never committed
+.claude/worktrees/

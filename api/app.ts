@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type { TokenSnapshot } from '../core/types';
 import { assessExitRisk } from '../core/engine';
 import { guardSwap } from '../core/guard';
-import { ConfigError, DataUnavailableError, demoMode, errorMessage, env, buildOrder, executeOrder, getOrder, getTokenSnapshot, getWalletPortfolio, hasCoinGeckoKey, impliedExitCostPct, isLikelyAddress, listSamples, loadModel, loadSample, toBaseUnits, USDC_DECIMALS, USDC_MINT } from '../data';
+import { ConfigError, DataUnavailableError, demoMode, errorMessage, env, buildOrder, executeOrder, getOrder, getTrendingPools, getTokenSnapshot, getWalletPortfolio, hasCoinGeckoKey, impliedExitCostPct, isLikelyAddress, listSamples, loadModel, loadSample, toBaseUnits, USDC_DECIMALS, USDC_MINT } from '../data';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(here, '../web/dist');
@@ -59,7 +59,49 @@ export function createApp(): express.Express {
     });
   });
 
-  app.get('/api/samples', async (_req, res) => {
+  /**
+ * Mints the Check screen cycles through while idle. Live mode returns CoinGecko's trending
+ * Solana pools (already ranked by trending activity); fields the response does not carry are
+ * null, never invented. Demo mode rotates the recorded samples instead and says so.
+ */
+app.get('/api/trending', async (_req, res, next) => {
+  const fetchedAt = new Date().toISOString();
+  try {
+    if (demoMode()) {
+      const samples = await listSamples();
+      res.json({
+        mode: 'demo',
+        note: 'Recorded samples from data/samples/ — not live trending data.',
+        fetchedAt,
+        entries: samples.map((sample) => ({
+          mint: sample.mint,
+          symbol: sample.symbol,
+          volume24hUsd: null,
+          buys24h: null,
+          sells24h: null,
+        })),
+      });
+      return;
+    }
+    const pools = await getTrendingPools('solana');
+    res.json({
+      mode: 'live',
+      note: null,
+      fetchedAt,
+      entries: pools.slice(0, 10).map((pool) => ({
+        mint: pool.mint,
+        symbol: pool.symbol,
+        volume24hUsd: pool.volume24hUsd,
+        buys24h: pool.buys24h,
+        sells24h: pool.sells24h,
+      })),
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get('/api/samples', async (_req, res) => {
     res.json({ entries: await listSamples() });
   });
 

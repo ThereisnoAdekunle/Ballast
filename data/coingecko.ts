@@ -201,6 +201,77 @@ export async function getSolPriceUsd(): Promise<number | null> {
   }
 }
 
+export interface TrendingPool {
+  /** Base-token mint. Null when the response does not identify it; the caller drops such pools. */
+  mint: string | null;
+  symbol: string | null;
+  name: string | null;
+  volume24hUsd: number | null;
+  buys24h: number | null;
+  sells24h: number | null;
+}
+
+function numericField(value: unknown): number | null {
+  const parsed = typeof value === 'string' ? Number(value) : typeof value === 'number' ? value : Number.NaN;
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
+/**
+ * Defensive mapping: every field that the response does not carry stays null, so callers can
+ * drop the signal instead of guessing. Verified by scripts/trending-probe.ts against a live
+ * response; re-run the probe if this mapping starts producing nulls.
+ */
+function toTrendingPool(item: unknown, network: string): TrendingPool | null {
+  const rec = record(item);
+  const attributes = record(rec?.attributes);
+  if (!attributes) return null;
+  const relData = record(record(record(rec?.relationships)?.base_token)?.data);
+  const id = typeof relData?.id === 'string' ? relData.id : '';
+  const mint = id.startsWith(`${network}_`) ? id.slice(network.length + 1) : null;
+  if (!mint) return null; // A pool whose base token we cannot resolve cannot be checked; drop it.
+  const volumes = record(attributes.volume_usd);
+  const tx24 = record(record(attributes.transactions)?.h24);
+  return {
+    mint,
+    symbol: typeof attributes.symbol === 'string' ? attributes.symbol : null,
+    name: typeof attributes.name === 'string' ? attributes.name : null,
+    volume24hUsd: numericField(volumes?.h24),
+    buys24h: numericField(tx24?.buys),
+    sells24h: numericField(tx24?.sells),
+  };
+}
+
+/**
+ * Trending DEX pools on a network, in the order CoinGecko returns them (already ranked by
+ * trending activity). Sell pressure is only present when the response carries 24h transaction
+ * counts; otherwise those fields are null and the signal is dropped downstream.
+ */
+export async function getTrendingPools(network: string): Promise<TrendingPool[]> {
+  const url = `${root()}/onchain/networks/${network}/trending_pools`;
+  let body: unknown;
+  try {
+    body = await fetchJson<unknown>(url, {
+      headers: authHeaders(),
+      cacheKey: `cg:trending:${network}`,
+      cacheTtlMs: 60_000,
+    });
+  } catch (error) {
+    throw toUnavailable(error);
+  }
+
+  const items = record(body)?.data;
+  if (!Array.isArray(items)) {
+    throw new DataUnavailableError(
+      SOURCE,
+      'CoinGecko returned an unexpected trending response',
+      'Missing data[]. The response shape may have changed; re-run scripts/trending-probe.ts and update data/coingecko.ts.',
+    );
+  }
+  return items
+    .map((item) => toTrendingPool(item, network))
+    .filter((pool): pool is TrendingPool => pool !== null);
+}
+
 function toUnavailable(error: unknown): Error {
   if (error instanceof ConfigError) return error;
   if (error instanceof HttpError) {

@@ -75,6 +75,27 @@ async function request<T>(url: string, signal?: AbortSignal): Promise<T> {
   return (await response.json()) as T;
 }
 
+export interface TrendingEntry {
+  mint: string;
+  symbol: string | null;
+  /** Null when the trending response does not carry the field; shown as unavailable, never guessed. */
+  volume24hUsd: number | null;
+  buys24h: number | null;
+  sells24h: number | null;
+}
+
+export interface TrendingResponse {
+  mode: 'live' | 'demo';
+  note: string | null;
+  fetchedAt: string;
+  entries: TrendingEntry[];
+}
+
+/** Mints the Check screen cycles through while the user is idle. */
+export function getTrending(signal?: AbortSignal): Promise<TrendingResponse> {
+  return request<TrendingResponse>('/api/trending', signal);
+}
+
 export function getHealth(signal?: AbortSignal): Promise<Health> {
   return request<Health>('/api/health', signal);
 }

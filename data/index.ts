@@ -1,6 +1,6 @@
 export { getTokenSnapshot, SOLANA_NETWORK } from './snapshot';
 export { getWalletTokenAccounts, isLikelyAddress } from './solana';
-export { getOnchainToken, getOnchainTokensMulti, getTopHolders, getSolPriceUsd } from './coingecko';
+export { getOnchainToken, getOnchainTokensMulti, getTopHolders, getSolPriceUsd, getTrendingPools, type TrendingPool } from './coingecko';
 export { getOrder, buildOrder, executeOrder, impliedExitCostPct, toBaseUnits, SOL_MINT, USDC_MINT, USDC_DECIMALS } from './jupiter';
 export { buildSnapshot, holderConcentration, parseNumeric, selectPrimaryPool } from './normalize';
 export { DataUnavailableError, ConfigError, HttpError, errorMessage } from './errors';
