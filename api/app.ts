@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type { TokenSnapshot } from '../core/types.js';
 import { assessExitRisk } from '../core/engine.js';
 import { guardSwap } from '../core/guard.js';
-import { ConfigError, DataUnavailableError, demoMode, errorMessage, env, buildOrder, executeOrder, extractRoute, getOrder, getTrendingPools, getTokenSnapshot, getWalletPortfolio, hasCoinGeckoKey, impliedExitCostPct, isLikelyAddress, listSamples, loadModel, loadSample, toBaseUnits, USDC_DECIMALS, USDC_MINT, type RouteHop } from '../data/index.js';
+import { ConfigError, DataUnavailableError, demoMode, errorMessage, env, buildOrder, executeOrder, extractRoute, getOrder, getOnchainBasis, getTrendingPools, getTokenSnapshot, getWalletPortfolio, hasCoinGeckoKey, impliedExitCostPct, isLikelyAddress, listSamples, loadModel, loadSample, toBaseUnits, USDC_DECIMALS, USDC_MINT, type OnchainBasisResult, type RouteHop } from '../data/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(here, '../web/dist');
@@ -434,7 +434,38 @@ app.get('/api/wallet/:address', async (req, res, next) => {
     }
   });
 
-  app.use('/api', (_req, res) => {
+  /**
+ * Basis scans replay up to 100 transactions over the RPC, so results are held for 10 minutes.
+ * The cache is per-instance memory; a restart simply rescans.
+ */
+const basisCache = new Map<string, { at: number; result: OnchainBasisResult }>();
+const BASIS_TTL_MS = 10 * 60_000;
+
+app.get('/api/wallet/:address/basis/:mint', async (req, res, next) => {
+ const wallet = String(req.params.address ?? '').trim();
+ const mint = String(req.params.mint ?? '').trim();
+ if (!isLikelyAddress(wallet) || !isLikelyAddress(mint)) {
+ res.status(400).json({ kind: 'invalid', error: 'Wallet and mint must both be Solana addresses.' });
+ return;
+ }
+
+ const key = `${wallet}:${mint}`;
+ const cached = basisCache.get(key);
+ if (cached && Date.now() - cached.at < BASIS_TTL_MS) {
+ res.json(cached.result);
+ return;
+ }
+
+ try {
+ const result = await getOnchainBasis(wallet, mint);
+ basisCache.set(key, { at: Date.now(), result });
+ res.json(result);
+ } catch (error) {
+ next(error);
+ }
+});
+
+app.use('/api', (_req, res) => {
     res.status(404).json({ kind: 'not_found', error: 'Unknown API route.' });
   });
 

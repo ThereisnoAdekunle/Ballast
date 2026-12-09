@@ -18,7 +18,9 @@ export interface PnlCardData {
   basisUsd: number | null;
   pnlUsd: number | null;
   pnlPct: number | null;
-  verdict: 'CLEAR' | 'WARN' | 'BLOCK' | null;
+  /** Provenance line for the basis figure, e.g. "entered by you" or "onchain estimate". */
+ basisLabel?: string;
+ verdict: 'CLEAR' | 'WARN' | 'BLOCK' | null;
   generatedAtIso: string;
 }
 
@@ -134,7 +136,7 @@ export function buildPnlCanvas(data: PnlCardData): HTMLCanvasElement {
   if (data.basisUsd !== null) {
     ctx.fillStyle = muted;
     ctx.font = `400 20px ${SANS}`;
-    ctx.fillText(`Cost basis ${fmtUsd(data.basisUsd, 2)} · entered by you`, WIDTH - PAD, PAD + 280);
+    ctx.fillText(`Cost basis ${fmtUsd(data.basisUsd, 2)} · ${data.basisLabel ?? 'entered by you'}`, WIDTH - PAD, PAD + 280);
   }
 
   // Verdict line.

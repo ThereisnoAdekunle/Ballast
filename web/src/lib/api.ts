@@ -221,6 +221,34 @@ export function executeSwap(signedTransaction: string, requestId: string): Promi
   return postJson<ExecutedSwap>('/api/swap/execute', { signedTransaction, requestId });
 }
 
+/**
+ * Cost basis derived by replaying the wallet's on-chain history for one mint. An estimate of
+ * transfer flow — coverage fields say how much history was actually scanned.
+ */
+export interface OnchainBasisResponse {
+ basisUsd: number | null;
+ spentUsd: number | null;
+ receivedUsd: number | null;
+ avgCostPerBase: string | null;
+ netTokenBase: string;
+ scannedCount: number;
+ unpricedCount: number;
+ truncated: boolean;
+ windowStartIso: string | null;
+ asOfIso: string;
+}
+
+export function getOnchainBasis(
+ wallet: string,
+ mint: string,
+ signal?: AbortSignal,
+): Promise<OnchainBasisResponse> {
+ return request<OnchainBasisResponse>(
+ `/api/wallet/${encodeURIComponent(wallet)}/basis/${encodeURIComponent(mint)}`,
+ signal,
+ );
+}
+
 export function getWallet(
   wallet: string,
   limitPct: number,

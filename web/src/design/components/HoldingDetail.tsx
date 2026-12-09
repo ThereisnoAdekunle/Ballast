@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { WalletHoldingRow } from '../types/ui';
 import { loadBasis, saveBasis } from '../lib/storage';
 import { downloadPnlCard } from '../lib/pnlCard';
+import { getOnchainBasis } from '../../lib/api';
 import { VerdictBadge } from './VerdictBadge';
 
 function fmtUsd(value: number | null, digits = 2): string {
@@ -24,11 +25,14 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 export function HoldingDetail({
   row,
-  onClose,
+  address,
+ onClose,
   onCheck,
 }: {
   row: WalletHoldingRow;
-  onClose: () => void;
+  /** Wallet whose history the on-chain basis scan replays. Null disables the scan button. */
+ address: string | null;
+ onClose: () => void;
   onCheck?: (mint: string, sizeUsd: number) => void;
 }) {
   const [basisInput, setBasisInput] = useState(() => {
@@ -36,7 +40,12 @@ export function HoldingDetail({
     return saved === null ? '' : String(saved);
   });
 
-  useEffect(() => {
+  const [basisBusy, setBasisBusy] = useState(false);
+ const [basisError, setBasisError] = useState<string | null>(null);
+ /** Coverage note for a basis that came from the on-chain scan rather than typing. */
+ const [basisCoverage, setBasisCoverage] = useState<string | null>(null);
+
+ useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') onClose();
     }
@@ -57,7 +66,33 @@ export function HoldingDetail({
   const pnlUsd = proceedsUsd !== null && basisUsd !== null ? proceedsUsd - basisUsd : null;
   const pnlPct = pnlUsd !== null && basisUsd !== null && basisUsd > 0 ? (pnlUsd / basisUsd) * 100 : null;
 
-  function commitBasis(raw: string) {
+  /** Replays the wallet's on-chain history and fills the basis with the derived estimate. */
+ async function handleOnchainEstimate() {
+ if (!address || basisBusy) return;
+ setBasisBusy(true);
+ setBasisError(null);
+ try {
+ const result = await getOnchainBasis(address, row.mint);
+ if (result.basisUsd === null) {
+ setBasisError('No priced buys in the scanned history — enter the basis manually or it stays Unavailable.');
+ return;
+ }
+ commitBasis(result.basisUsd.toFixed(2));
+ const since =
+ result.windowStartIso !== null
+ ? ` since ${new Date(result.windowStartIso).toLocaleDateString()}`
+ : '';
+ setBasisCoverage(
+ `Onchain estimate · ${result.scannedCount} transactions scanned${since}${result.truncated ? ' (capped, older history not included)' : ''}`,
+ );
+ } catch (cause: unknown) {
+ setBasisError(cause instanceof Error ? cause.message : String(cause));
+ } finally {
+ setBasisBusy(false);
+ }
+ }
+
+ function commitBasis(raw: string) {
     setBasisInput(raw);
     const value = raw.trim() === '' ? Number.NaN : Number(raw);
     saveBasis(row.mint, Number.isFinite(value) && value >= 0 ? value : null);
@@ -76,7 +111,8 @@ export function HoldingDetail({
       basisUsd,
       pnlUsd,
       pnlPct,
-      verdict: row.verdict,
+      basisLabel: basisCoverage !== null ? 'onchain estimate' : 'entered by you',
+ verdict: row.verdict,
       generatedAtIso: new Date().toISOString(),
     });
   }
@@ -125,7 +161,7 @@ export function HoldingDetail({
             }
           />
           <Stat label="Proceeds if sold now" value={fmtUsd(proceedsUsd, 2)} />
-          <Stat label="Cost basis (you)" value={basisUsd === null ? 'Unavailable' : fmtUsd(basisUsd, 2)} />
+          <Stat label={basisCoverage === null ? 'Cost basis (you)' : 'Cost basis (onchain est.)'} value={basisUsd === null ? 'Unavailable' : fmtUsd(basisUsd, 2)} />
         </dl>
 
         <div
@@ -155,14 +191,29 @@ export function HoldingDetail({
               min="0"
               step="any"
               value={basisInput}
-              onChange={(event) => commitBasis(event.target.value)}
+              onChange={(event) => {
+ setBasisCoverage(null);
+ commitBasis(event.target.value);
+ }}
               placeholder="enter cost basis"
               className="w-32 h-8 px-2 bg-bg border border-border rounded-md text-xs font-mono-num text-text placeholder:text-text-quiet focus:border-accent-border outline-none"
             />
           </label>
+ <div className="mt-3 flex flex-wrap items-center gap-2">
+ <button
+ type="button"
+ onClick={() => void handleOnchainEstimate()}
+ disabled={basisBusy || address === null}
+ className="h-8 px-3 bg-surface-elevated border border-border-strong text-xs font-medium text-text rounded-md disabled:opacity-50 hover:border-accent-border interactive-transition"
+ >
+ {basisBusy ? 'Scanning history…' : 'Use onchain estimate'}
+ </button>
+ {basisCoverage && <span className="text-xs text-text-quiet">{basisCoverage}</span>}
+ {basisError && <span className="text-xs text-block">{basisError}</span>}
+ </div>
           {basisUsd === null && (
             <p className="mt-2 text-xs text-text-quiet">
-              P&L stays Unavailable until you enter what you paid — acquisition cost is not on-chain data.
+              P&L stays Unavailable until you enter what you paid or scan the history for an estimate.
             </p>
           )}
         </div>

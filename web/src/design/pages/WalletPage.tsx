@@ -246,6 +246,7 @@ export function WalletPage({
       {selectedRow && (
         <HoldingDetail
           row={selectedRow}
+ address={effectiveAddress}
           onClose={() => setSelected(null)}
           onCheck={(mint, sizeUsd) => {
             setSelected(null);

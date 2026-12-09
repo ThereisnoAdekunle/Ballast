@@ -8,3 +8,4 @@ export { env, hasCoinGeckoKey, demoMode } from './env.js';
 export { loadSample, listSamples, type Sample, type SampleEntry } from './samples.js';
 export { loadModel, readStoredModel, type StoredModel } from './model.js';
 export { getWalletPortfolio, type WalletPortfolio } from './wallet.js';
+export { getOnchainBasis, type OnchainBasisResult } from './onchainBasis.js';
