@@ -1,6 +1,6 @@
 // Read-only smoke test: prices a token, runs the guard at dust size, prints the decision.
 // No transaction is built or signed. Usage: npx tsx scripts/smoke.ts <mint> [sizeUsd]
-import { env } from '../data/env';
+import { env } from '../data/env.js';
 
 const mint = process.argv[2];
 const size = Number(process.argv[3] ?? 1);

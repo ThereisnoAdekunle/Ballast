@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Holding, RiskResult, Verdict } from './types';
-import { buildPortfolio, bySeverity, isAtRisk } from './portfolio';
+import type { Holding, RiskResult, Verdict } from './types.js';
+import { buildPortfolio, bySeverity, isAtRisk } from './portfolio.js';
 
 const AT = '2026-12-02T10:00:00.000Z';
 const WALLET = 'Wallet1111111111111111111111111111111111111';

@@ -1,4 +1,4 @@
-import type { SourceName } from '../core/types';
+import type { SourceName } from '../core/types.js';
 
 /** A source could not provide this value. This is not the same as an application error. */
 export class DataUnavailableError extends Error {

@@ -1,8 +1,8 @@
-import type { TokenSnapshot } from '../core/types';
-import { getOnchainToken } from './coingecko';
-import { ConfigError, DataUnavailableError } from './errors';
-import { buildSnapshot } from './normalize';
-import { getLargestTokenAccounts, getMintInfo, isLikelyAddress, type LargestAccount, type MintInfo } from './solana';
+import type { TokenSnapshot } from '../core/types.js';
+import { getOnchainToken } from './coingecko.js';
+import { ConfigError, DataUnavailableError } from './errors.js';
+import { buildSnapshot } from './normalize.js';
+import { getLargestTokenAccounts, getMintInfo, isLikelyAddress, type LargestAccount, type MintInfo } from './solana.js';
 
 export const SOLANA_NETWORK = 'solana';
 

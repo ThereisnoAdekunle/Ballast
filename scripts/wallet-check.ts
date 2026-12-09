@@ -1,6 +1,6 @@
-import { getWalletPortfolio } from '../data/wallet';
-import { env, hasCoinGeckoKey } from '../data/env';
-import { errorMessage } from '../data/errors';
+import { getWalletPortfolio } from '../data/wallet.js';
+import { env, hasCoinGeckoKey } from '../data/env.js';
+import { errorMessage } from '../data/errors.js';
 
 const addr = process.argv[2];
 if (!addr) { console.error('usage'); process.exit(1); }

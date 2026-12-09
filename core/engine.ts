@@ -6,8 +6,8 @@ import type {
   StressPoint,
   TokenSnapshot,
   Verdict,
-} from './types';
-import { exitCostFraction, maxSafeSizeUsd, type ModelParams } from './exitModel';
+} from './types.js';
+import { exitCostFraction, maxSafeSizeUsd, type ModelParams } from './exitModel.js';
 
 /** Cost at or below the limit is CLEAR; up to twice the limit is WARN; beyond that, BLOCK. */
 export function verdictFor(costPct: number, limitPct: number): Verdict {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { ModelInfo, PoolRef, Sourced, TokenSnapshot } from './types';
-import { assessExitRisk, verdictFor } from './engine';
-import { calibrate, exitCostFraction, maxSafeSizeUsd } from './exitModel';
+import type { ModelInfo, PoolRef, Sourced, TokenSnapshot } from './types.js';
+import { assessExitRisk, verdictFor } from './engine.js';
+import { calibrate, exitCostFraction, maxSafeSizeUsd } from './exitModel.js';
 
 const AT = '2026-12-02T10:00:00.000Z';
 

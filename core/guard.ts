@@ -15,7 +15,7 @@
  * A confirmation is not a soft block: the user sees the reason, and the choice to sign stays
  * theirs. Nothing here signs, submits or holds a key.
  */
-import type { Verdict } from './types';
+import type { Verdict } from './types.js';
 
 export type GuardAction = 'allow' | 'confirm' | 'block';
 

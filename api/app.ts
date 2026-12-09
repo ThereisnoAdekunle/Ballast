@@ -2,10 +2,10 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { TokenSnapshot } from '../core/types';
-import { assessExitRisk } from '../core/engine';
-import { guardSwap } from '../core/guard';
-import { ConfigError, DataUnavailableError, demoMode, errorMessage, env, buildOrder, executeOrder, getOrder, getTrendingPools, getTokenSnapshot, getWalletPortfolio, hasCoinGeckoKey, impliedExitCostPct, isLikelyAddress, listSamples, loadModel, loadSample, toBaseUnits, USDC_DECIMALS, USDC_MINT } from '../data';
+import type { TokenSnapshot } from '../core/types.js';
+import { assessExitRisk } from '../core/engine.js';
+import { guardSwap } from '../core/guard.js';
+import { ConfigError, DataUnavailableError, demoMode, errorMessage, env, buildOrder, executeOrder, getOrder, getTrendingPools, getTokenSnapshot, getWalletPortfolio, hasCoinGeckoKey, impliedExitCostPct, isLikelyAddress, listSamples, loadModel, loadSample, toBaseUnits, USDC_DECIMALS, USDC_MINT } from '../data/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(here, '../web/dist');

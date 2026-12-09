@@ -1,7 +1,7 @@
-import type { SourceName } from '../core/types';
-import { env } from './env';
-import { DataUnavailableError } from './errors';
-import { fetchJson } from './http';
+import type { SourceName } from '../core/types.js';
+import { env } from './env.js';
+import { DataUnavailableError } from './errors.js';
+import { fetchJson } from './http.js';
 
 const SOURCE: SourceName = 'Jupiter';
 const BASE = 'https://api.jup.ag/swap/v2';

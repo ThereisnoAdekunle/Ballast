@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { impliedExitCostPct, toBaseUnits } from './jupiter';
+import { impliedExitCostPct, toBaseUnits } from './jupiter.js';
 
 describe('impliedExitCostPct', () => {
   it('measures the gap between proceeds and spot', () => {

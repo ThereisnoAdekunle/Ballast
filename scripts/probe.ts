@@ -10,10 +10,10 @@
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { QuoteResult, Sourced, TokenSnapshot } from '../core/types';
-import { env, hasCoinGeckoKey, getTokenSnapshot, getOrder, USDC_MINT, USDC_DECIMALS } from '../data';
-import { errorMessage } from '../data/errors';
-import { toBaseUnits } from '../data/jupiter';
+import type { QuoteResult, Sourced, TokenSnapshot } from '../core/types.js';
+import { env, hasCoinGeckoKey, getTokenSnapshot, getOrder, USDC_MINT, USDC_DECIMALS } from '../data/index.js';
+import { errorMessage } from '../data/errors.js';
+import { toBaseUnits } from '../data/jupiter.js';
 
 /** Known, liquid tokens: a smoke test for the plumbing, not a long-tail sample. */
 const SMOKE_MINTS = [

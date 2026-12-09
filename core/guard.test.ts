@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { guardSwap, type GuardInput } from './guard';
+import { guardSwap, type GuardInput } from './guard.js';
 
 const BASE: GuardInput = {
   verdict: 'CLEAR',

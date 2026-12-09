@@ -3,9 +3,9 @@ import type {
   PoolRef,
   Sourced,
   TokenSnapshot,
-} from '../core/types';
-import type { CgIncludedPool, CgPoolAttributes, CgTokenResponse } from './coingecko';
-import type { LargestAccount, MintInfo } from './solana';
+} from '../core/types.js';
+import type { CgIncludedPool, CgPoolAttributes, CgTokenResponse } from './coingecko.js';
+import type { LargestAccount, MintInfo } from './solana.js';
 
 export function parseNumeric(value: unknown): number | null {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;

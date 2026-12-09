@@ -1,6 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import type { QuoteResult, TokenSnapshot } from '../core/types';
+import type { QuoteResult, TokenSnapshot } from '../core/types.js';
 
 export interface Sample {
   mint: string;

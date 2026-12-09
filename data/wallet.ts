@@ -1,12 +1,12 @@
-import type { Holding, PortfolioSummary, RiskResult } from '../core/types';
-import { assessExitRisk } from '../core/engine';
-import { buildPortfolio } from '../core/portfolio';
-import { getOnchainTokensMulti, type CgTokenResponse } from './coingecko';
-import { errorMessage } from './errors';
-import { loadModel } from './model';
-import { parseNumeric } from './normalize';
-import { getTokenSnapshot, SOLANA_NETWORK } from './snapshot';
-import { getSolBalance, getWalletTokenAccounts, SOL_MINT } from './solana';
+import type { Holding, PortfolioSummary, RiskResult } from '../core/types.js';
+import { assessExitRisk } from '../core/engine.js';
+import { buildPortfolio } from '../core/portfolio.js';
+import { getOnchainTokensMulti, type CgTokenResponse } from './coingecko.js';
+import { errorMessage } from './errors.js';
+import { loadModel } from './model.js';
+import { parseNumeric } from './normalize.js';
+import { getTokenSnapshot, SOLANA_NETWORK } from './snapshot.js';
+import { getSolBalance, getWalletTokenAccounts, SOL_MINT } from './solana.js';
 
 /** CoinGecko's multi-token endpoint is documented at 30 addresses per call. */
 const PRICE_CHUNK = 30;

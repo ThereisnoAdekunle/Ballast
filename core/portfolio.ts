@@ -4,7 +4,7 @@ import type {
   PortfolioSummary,
   RiskResult,
   Verdict,
-} from './types';
+} from './types.js';
 
 export interface PortfolioInput {
   wallet: string;

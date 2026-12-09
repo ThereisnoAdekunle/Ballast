@@ -19,13 +19,13 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { calibrate, exitCostFraction, type CalibrationPoint, type ModelParams } from '../core/exitModel';
-import { verdictFor } from '../core/engine';
-import type { Verdict } from '../core/types';
-import { getOrder, getTokenSnapshot, hasCoinGeckoKey, USDC_DECIMALS, USDC_MINT } from '../data';
-import { errorMessage } from '../data/errors';
-import { toBaseUnits } from '../data/jupiter';
-import { readStoredModel } from '../data/model';
+import { calibrate, exitCostFraction, type CalibrationPoint, type ModelParams } from '../core/exitModel.js';
+import { verdictFor } from '../core/engine.js';
+import type { Verdict } from '../core/types.js';
+import { getOrder, getTokenSnapshot, hasCoinGeckoKey, USDC_DECIMALS, USDC_MINT } from '../data/index.js';
+import { errorMessage } from '../data/errors.js';
+import { toBaseUnits } from '../data/jupiter.js';
+import { readStoredModel } from '../data/model.js';
 
 const SMOKE_MINTS = [
   'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', // BONK

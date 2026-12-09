@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { ModelInfo } from '../core/types';
+import type { ModelInfo } from '../core/types.js';
 
 export interface StoredCalibrationPoint {
   sizeUsd: number;

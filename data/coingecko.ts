@@ -1,7 +1,7 @@
-import type { SourceName } from '../core/types';
-import { env } from './env';
-import { ConfigError, DataUnavailableError, HttpError } from './errors';
-import { fetchJson } from './http';
+import type { SourceName } from '../core/types.js';
+import { env } from './env.js';
+import { ConfigError, DataUnavailableError, HttpError } from './errors.js';
+import { fetchJson } from './http.js';
 
 const SOURCE: SourceName = 'CoinGecko';
 const PRO_ROOT = 'https://pro-api.coingecko.com/api/v3';

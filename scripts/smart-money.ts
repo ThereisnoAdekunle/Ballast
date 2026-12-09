@@ -10,7 +10,7 @@
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { getTokenSnapshot } from '../data/snapshot';
+import { getTokenSnapshot } from '../data/snapshot.js';
 
 const TRACKED_MINTS = (process.env.TRACKED_MINTS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 const SELL_THRESHOLD_PCT = Number(process.env.SELL_THRESHOLD_PCT ?? 5);

@@ -5,8 +5,8 @@
  *
  * npx tsx scripts/trending-probe.ts
  */
-import { env } from '../data/env';
-import { fetchJson } from '../data/http';
+import { env } from '../data/env.js';
+import { fetchJson } from '../data/http.js';
 
 const root = env.coingeckoPlan === 'demo' ? 'https://api.coingecko.com/api/v3' : 'https://pro-api.coingecko.com/api/v3';
 const headers: Record<string, string> =

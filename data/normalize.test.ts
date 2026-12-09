@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CgIncludedPool, CgTokenResponse } from './coingecko';
+import type { CgIncludedPool, CgTokenResponse } from './coingecko.js';
 import {
   asMint,
   buildSnapshot,
@@ -8,7 +8,7 @@ import {
   poolAgeDays,
   selectPrimaryPool,
   stripNetworkPrefix,
-} from './normalize';
+} from './normalize.js';
 
 const TOKEN = 'MoonCat111111111111111111111111111111111111';
 const POOL_A = 'PoolA11111111111111111111111111111111111111';
