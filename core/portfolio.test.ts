@@ -55,7 +55,7 @@ describe('buildPortfolio', () => {
     expect(summary.problems).toEqual([]);
   });
 
-  it('withholds the total rather than understating it when a holding has no price', () => {
+  it('counts priced holdings of $1+ in the total, excluding unpriced and sub-$1', () => {
     const summary = buildPortfolio({
       wallet: WALLET,
       holdings: [holding('mintA', 'AAA', 100, 1_200), holding('mintB', 'BBB', 50, null)],
@@ -65,7 +65,7 @@ describe('buildPortfolio', () => {
       ]),
     });
 
-    expect(summary.totalValueUsd).toBeNull();
+    expect(summary.totalValueUsd).toBe(1200);
     expect(summary.problems.some((problem) => problem.includes('no price'))).toBe(true);
   });
 

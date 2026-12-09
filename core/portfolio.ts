@@ -58,16 +58,17 @@ export function buildPortfolio(input: PortfolioInput): PortfolioSummary {
   }));
 
   const priced = rows.filter((row) => row.valueUsd !== null);
+const counted = priced.filter((row) => (row.valueUsd ?? 0) >= 1);
   const unpriced = rows.filter((row) => row.valueUsd === null);
 
   if (unpriced.length > 0) {
     problems.push(
-      `${unpriced.length} holding${unpriced.length === 1 ? ' has' : 's have'} no price; the total value is withheld rather than understated.`,
+      `${unpriced.length} holding${unpriced.length === 1 ? ' has' : 's have'} no price; excluded from the total value, which counts priced holdings of $1+.`,
     );
   }
 
   const totalValueUsd =
-    unpriced.length > 0 ? null : round2(priced.reduce((sum, row) => sum + (row.valueUsd ?? 0), 0));
+    rows.length === 0 ? 0 : counted.length > 0 ? round2(counted.reduce((sum, row) => sum + (row.valueUsd ?? 0), 0)) : priced.length > 0 ? 0 : null;
 
   const costsKnown = priced.every(
     (row) => row.risk !== null && row.risk.exitCostUsd !== null && row.risk.exitCostPct !== null,

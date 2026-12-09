@@ -12,11 +12,63 @@
  * Acquisition cost is *derived* here — it is an estimate of on-chain flow, not
  * accounting truth, and the response says so via the coverage fields.
  */
+import { createHash } from 'node:crypto';
 import { env } from './env.js';
 import { DataUnavailableError } from './errors.js';
 import { getSolPriceUsd } from './coingecko.js';
 import { SOL_MINT, USDC_MINT, USDC_DECIMALS } from './jupiter.js';
 import { fetchJson } from './http.js';
+
+// Token-account history is the reliable source: wallet+mentions returns routes
+// where the mint is mentioned but this wallet never held it (zero delta).
+const TOKEN_PROGRAM_ID = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+const TOKEN_2022_PROGRAM_ID = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
+const ATA_PROGRAM_ID = 'ATokenGPvbdGVxr1b2hvZbKp9U1vuezRJN1H5rBz';
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+function b58decode(s: string): Buffer {
+  let n = 0n;
+  for (const c of s) { const v = B58.indexOf(c); if (v < 0) return Buffer.alloc(0); n = n * 58n + BigInt(v); }
+  const zeros = s.length - s.replace(/^1+/, '').length;
+  const bytes: number[] = [];
+ while (n > 0n) { bytes.unshift(Number(n & 0xffn)); n >>= 8n; }
+ const raw = Buffer.from([...Array(zeros).fill(0), ...bytes]);
+// Pubkeys are fixed 32 bytes; base58 decode yields the minimal-length form,
+// so left-pad or seeds with a small first byte hash to the wrong PDA.
+return raw.length >= 32 ? raw : Buffer.concat([Buffer.alloc(32 - raw.length), raw]);
+}
+function b58encode(buf: Buffer): string {
+  let zeros = 0;
+ while (zeros < buf.length && buf[zeros] === 0) zeros++;
+ let n = 0n;
+  // BigInt conversion above replaces the byte-array base conversion.
+  for (const b of buf) n = (n << 8n) | BigInt(b);
+let out = '';
+  while (n > 0n) { out = (B58[Number(n % 58n)] ?? '') + out; n /= 58n; }
+  return '1'.repeat(zeros) + out;
+}
+const MOD_P = (1n << 255n) - 19n;
+const ED_D = 37095705934669439343138083508754565189542113879843219016388785533085940283555n;
+function modpow(base: bigint, exp: bigint, m: bigint): bigint { let r = 1n; let b = base % m; while (exp > 0n) { if (exp & 1n) r = (r * b) % m; b = (b * b) % m; exp >>= 1n; } return r; }
+function isOnCurve(bytes: Buffer): boolean {
+  let y = 0n; for (let i = 31; i >= 0; i--) y = (y << 8n) | BigInt(bytes[i] ?? 0);
+  y &= (1n << 255n) - 1n; if (y >= MOD_P) return false;
+  const y2 = (y * y) % MOD_P; const u = (y2 - 1n + MOD_P) % MOD_P; const v = (ED_D * y2 + 1n) % MOD_P;
+  const x2 = (u * modpow(v, MOD_P - 2n, MOD_P)) % MOD_P;
+  return x2 === 0n || modpow(x2, (MOD_P - 1n) / 2n, MOD_P) === 1n;
+}
+export function deriveAssociatedTokenAddress(wallet: string, mint: string, tokenProgram: string): string | null {
+  try {
+    const seeds = [b58decode(wallet), b58decode(tokenProgram), b58decode(mint)];
+    if (seeds.some((s) => s.length === 0)) return null;
+    const prog = b58decode(ATA_PROGRAM_ID);
+    for (let bump = 255; bump >= 0; bump--) {
+      const h = createHash('sha256').update(Buffer.concat([...seeds, Buffer.from([bump]), prog, Buffer.from('ProgramDerivedAddress')])).digest();
+      if (!isOnCurve(h)) return b58encode(h);
+    }
+  } catch { return null; }
+  return null;
+}
+export function tokenAccountSignatures(sigs: SignatureEntry[]): SignatureEntry[] { return sigs; }
 
 const SOURCE = 'Solana RPC';
 
@@ -50,7 +102,7 @@ postBalances?: number[] | null;
 } | null;
 transaction?: {
 message?: {
-accountKeys?: string[];
+accountKeys?: (string | { pubkey: string })[];
 };
 };
 }
@@ -65,8 +117,13 @@ const pre = tx.meta?.preBalances;
 const post = tx.meta?.postBalances;
 const keys = tx.transaction?.message?.accountKeys;
 if (!Array.isArray(pre) || !Array.isArray(post) || !Array.isArray(keys)) return 0;
+// Versioned transactions (jsonParsed) return accountKeys as {pubkey, signer, writable}
+// objects and the meta balances are aligned with accountKeys followed by
+// loadedAddresses — normalize both into one string list before matching.
+const loaded = (tx.meta as { loadedAddresses?: { writable?: string[] } } | null)?.loadedAddresses?.writable ?? [];
+const allKeys = [...keys, ...loaded].map((k) => (typeof k === 'string' ? k : k.pubkey));
 let delta = 0;
-keys.forEach((key, index) => {
+allKeys.forEach((key, index) => {
 if (key !== wallet) return;
 const p = pre[index];
 const q = post[index];
@@ -231,10 +288,87 @@ export async function getOnchainBasis(wallet: string, mint: string, limit?: numb
 const cap = Math.min(Math.max(limit ?? MAX_SIGNATURES, 1), MAX_SIGNATURES);
 const scanStartedAt = Date.now();
 const budgetLeft = (): number => Math.max(SCAN_BUDGET_MS - (Date.now() - scanStartedAt), 0);
-const sigs = await rpcCall<SignatureEntry[]>('getSignaturesForAddress', [
-wallet,
-{ limit: cap, commitment: 'confirmed', mentions: [mint] },
-]);
+// Primary source: the wallet's token account(s) for this mint (derived ATA for
+// both token programs + any live accounts). Their signature history is exactly
+// the buys/sells of this mint. Fall back to wallet+mentions only when the token
+// account has no history (e.g. account never created / already closed before
+// RPC retention) — mentions alone returns aggregator routes where the wallet
+// never held the mint (zero delta), which produced spurious Unavailable.
+// Derived ATAs were unreliable (wrong PDA hash), so live accounts are now
+// the primary source: ask the RPC which token accounts this wallet owns for
+// the mint, in parallel for both token programs. Derived ATAs remain as a
+// fallback if the live lookup fails.
+const candidates = new Set<string>();
+const liveResults = await Promise.allSettled(
+[TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].map((programId) =>
+rpcCall<{ value?: Array<{ pubkey?: string; account?: { data?: { parsed?: { info?: { mint?: string } } } } }> }>(
+'getTokenAccountsByOwner',
+[wallet, { programId }, { encoding: 'jsonParsed', commitment: 'confirmed' }],
+{ timeoutMs: Math.min(6_000, Math.max(budgetLeft(), 1_000)) },
+),
+),
+);
+for (const res of liveResults) {
+if (res.status !== 'fulfilled') continue;
+for (const e of res.value.value ?? []) {
+if (e.account?.data?.parsed?.info?.mint === mint && e.pubkey) candidates.add(e.pubkey);
+}
+}
+if (candidates.size === 0) {
+for (const program of [TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID]) {
+const ata = deriveAssociatedTokenAddress(wallet, mint, program);
+if (ata) candidates.add(ata);
+}
+}
+for (const program of [TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID]) {
+  const ata = deriveAssociatedTokenAddress(wallet, mint, program);
+  if (ata) candidates.add(ata);
+}
+for (const programId of [] as string[]) { // superseded by the parallel live lookup above
+  try {
+    const r = await rpcCall<{ value?: Array<{ pubkey?: string; account?: { data?: { parsed?: { info?: { mint?: string } } } } }> }>(
+      'getTokenAccountsByOwner',
+      [wallet, { programId }, { encoding: 'jsonParsed', commitment: 'confirmed' }],
+      { timeoutMs: Math.min(8_000, Math.max(budgetLeft(), 1_000)) },
+    );
+    for (const e of r.value ?? []) {
+      if (e.account?.data?.parsed?.info?.mint === mint && e.pubkey) candidates.add(e.pubkey);
+    }
+  } catch { /* derived ATAs still cover the standard case */ }
+}
+const candList = [...candidates].slice(0, 6);
+const sigLists = await Promise.allSettled(
+candList.map((addr) =>
+rpcCall<SignatureEntry[]>('getSignaturesForAddress', [addr, { limit: cap, commitment: 'confirmed' }], { timeoutMs: Math.min(5_000, Math.max(budgetLeft(), 1_000)) }),
+),
+);
+const bySig = new Map<string, SignatureEntry>();
+let ataTruncated = false;
+for (const res of sigLists) {
+if (res.status !== 'fulfilled') continue;
+const list = res.value;
+if (list.length >= cap) ataTruncated = true;
+for (const s of list) if (!bySig.has(s.signature)) bySig.set(s.signature, s);
+}
+for (const addr of [] as string[]) {
+  if (budgetLeft() <= 0) break;
+  try {
+    const list = await rpcCall<SignatureEntry[]>('getSignaturesForAddress', [addr, { limit: cap, commitment: 'confirmed' }], { timeoutMs: Math.min(5_000, Math.max(budgetLeft(), 1_000)) });
+    if (list.length >= cap) ataTruncated = true;
+    for (const s of list) if (!bySig.has(s.signature)) bySig.set(s.signature, s);
+  } catch { /* try next candidate / fallback */ }
+}
+let sigs: SignatureEntry[];
+let truncatedFlag = ataTruncated;
+if (bySig.size > 0) {
+  sigs = [...bySig.values()];
+} else {
+  sigs = await rpcCall<SignatureEntry[]>('getSignaturesForAddress', [
+    wallet,
+    { limit: cap, commitment: 'confirmed', mentions: [mint] },
+  ], { timeoutMs: Math.min(8_000, Math.max(budgetLeft(), 1_000)) });
+  truncatedFlag = sigs.length >= cap;
+}
 
 const live = sigs.filter((s) => s.err === null);
 // Null when the SOL price cannot be fetched — SOL-side flows then stay unpriced, never guessed.
@@ -265,7 +399,7 @@ if (!entry) continue;
 try {
 const tx = await rpcCall<ParsedTransaction>('getTransaction', [
 entry.signature,
-{ encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 },
+{ encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 },
 ], { timeoutMs: Math.min(10_000, budgetLeft()) });
 if (!tx?.meta || tx.meta.err !== null) {
 unpricedCount += 1;
@@ -334,7 +468,7 @@ state.acquiredUnits > 0n && state.spentUsd > 0
 netTokenBase: state.positionBase.toString(),
 scannedCount: ordered.length,
 unpricedCount,
-truncated: sigs.length >= cap,
+truncated: truncatedFlag,
 partial,
 windowStartIso: state.oldestBlockTime !== null ? new Date(state.oldestBlockTime * 1000).toISOString() : null,
 asOfIso: new Date().toISOString(),

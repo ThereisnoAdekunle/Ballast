@@ -231,7 +231,7 @@ export function Wallet({
        value={usd(portfolio.totalValueUsd)}
        source={
         portfolio.totalValueUsd === null
-         ? 'withheld: at least one holding has no price'
+         ? 'no priced holdings of $1+ found'
          : 'CoinGecko · SOL RPC balances'
        }
       />
