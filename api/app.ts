@@ -252,7 +252,7 @@ if (demoMode()) {
 res.status(409).json({
 kind: 'demo',
 error: 'Demo mode serves recorded snapshots, so it will not build a live swap.',
-detail: 'Add a CoinGecko key and unset TAILGUARD_DEMO to sign a real transaction.',
+detail: 'Add a CoinGecko key and unset BALLAST_DEMO to sign a real transaction.',
 });
 return;
 }
@@ -370,7 +370,7 @@ app.get('/api/wallet/:address', async (req, res, next) => {
       res.status(404).json({
         kind: 'no_sample',
         error: 'The wallet dashboard needs live data.',
-        detail: 'It reads the wallet and prices each holding, so a recorded token sample cannot stand in for it. Unset TAILGUARD_DEMO with a CoinGecko key configured.',
+        detail: 'It reads the wallet and prices each holding, so a recorded token sample cannot stand in for it. Unset BALLAST_DEMO with a CoinGecko key configured.',
       });
       return;
     }

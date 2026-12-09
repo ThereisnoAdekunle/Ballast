@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 const BEATS = [
   { t: 0, title: 'The problem', body: 'A long-tail token can look fine on price and still cost a lot to exit at your size.' },
-  { t: 6, title: 'Check a token', body: 'Enter a mint, set your position size and limit. Tailguard prices the exit against current pool depth.' },
+  { t: 6, title: 'Check a token', body: 'Enter a mint, set your position size and limit. Ballast prices the exit against current pool depth.' },
   { t: 12, title: 'Verdict + curve', body: 'CLEAR, WARN or BLOCK, with the exit cost at current, -30% and -50% liquidity.' },
   { t: 18, title: 'Swap guard', body: 'A live Jupiter quote must agree with the model, or the swap is blocked or confirmed.' },
   { t: 24, title: 'Wallet dashboard', body: 'Connect a wallet. Overview, Holdings, Alerts and History for everything you hold.' },
@@ -177,11 +177,11 @@ export function ThreeExplainer() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'tailguard-intro.webm';
+      a.download = 'ballast-intro.webm';
       a.click();
       URL.revokeObjectURL(url);
       setRecording(false);
-      setRecordMsg('Saved tailguard-intro.webm. Move it to web/public/demo/ (rename to .mp4 if needed).');
+      setRecordMsg('Saved ballast-intro.webm. Move it to web/public/demo/ (rename to .mp4 if needed).');
     };
     mr.start();
     window.setTimeout(() => mr.stop(), durationMs);

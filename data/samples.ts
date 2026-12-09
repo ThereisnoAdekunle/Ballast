@@ -40,7 +40,7 @@ async function readSampleFile(file: string): Promise<SampleFile | null> {
   try {
     const raw = await readFile(path.join(samplesDir(), file), 'utf8');
     const parsed = JSON.parse(raw) as SampleFile;
-    return parsed.kind === 'tailguard-sample' && isTokenSnapshot(parsed.snapshot) ? parsed : null;
+    return parsed.kind === 'ballast-sample' && isTokenSnapshot(parsed.snapshot) ? parsed : null;
   } catch {
     return null;
   }

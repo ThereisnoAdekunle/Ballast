@@ -1,4 +1,4 @@
-# Tailguard project rules
+# Ballast project rules
 
 Before building or changing UI, read DESIGN.md.
 

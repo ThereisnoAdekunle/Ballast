@@ -18,10 +18,10 @@ export const hasCoinGeckoKey = (): boolean => env.coingeckoApiKey.length > 0;
 /**
  * Demo mode serves recorded samples from data/samples/ and is labelled as such everywhere.
  * It turns on when no key exists (so a judge can run the app immediately) and can be forced
- * on or off with TAILGUARD_DEMO=1 / 0.
+ * on or off with BALLAST_DEMO=1 / 0.
  */
 export function demoMode(): boolean {
-  const setting = process.env.TAILGUARD_DEMO?.trim().toLowerCase();
+  const setting = process.env.BALLAST_DEMO?.trim().toLowerCase();
   if (setting === '0' || setting === 'false') return false;
   if (setting === '1' || setting === 'true') return true;
   return !hasCoinGeckoKey();

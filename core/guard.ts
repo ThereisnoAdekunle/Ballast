@@ -62,7 +62,7 @@ export function guardSwap(input: GuardInput): GuardDecision {
     return {
       action: 'block',
       reason:
-        'Tailguard could not estimate this exit, so it will not pass the swap. Check again when the data is available.',
+        'Ballast could not estimate this exit, so it will not pass the swap. Check again when the data is available.',
       suggestedSizeUsd: null,
       mismatch: false,
     };

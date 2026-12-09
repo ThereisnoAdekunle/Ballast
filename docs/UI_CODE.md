@@ -1,4 +1,4 @@
-# UI_CODE.md — Tailguard Starter UI & Component Reference
+# UI_CODE.md — Ballast Starter UI & Component Reference
 
 Copy-ready CSS tokens, Tailwind mapping, and React + TypeScript components matching `DESIGN.md` and `ROADMAP.md` (Phases 2–4). Drop into `web/src/` and wire directly to `core/` and `data/`.
 

@@ -1,4 +1,4 @@
-# Tailguard: Build Roadmap (for Claude Code)
+# Ballast: Build Roadmap (for Claude Code)
 
 Exit-risk checker for long-tail Solana tokens, with a wallet dashboard. Built for the Superteam x CoinGecko **Long Tail** hackathon, **Trading & Financial Markets** track.
 
@@ -7,7 +7,7 @@ Exit-risk checker for long-tail Solana tokens, with a wallet dashboard. Built fo
 - **Analyst access ends:** Dec 31, 2026.
 - **Submit on:** Superteam Earn. Needs a public GitHub repo, a demo video of 3 minutes or less, project name, the role of the CoinGecko API, how it uses Solana, and team X handles.
 - **Share progress on X** and tag @coingecko_api and @superteam.
-- **Reference UI:** `tailguard-full-demo.html` (interactive mock with fake numbers: navbar, Check, My Wallet dashboard, swap guard). The real build reproduces its flow with live data.
+- **Reference UI:** `ballast-full-demo.html` (interactive mock with fake numbers: navbar, Check, My Wallet dashboard, swap guard). The real build reproduces its flow with live data.
 - **Design system:** `DESIGN.md` (tokens, type, components, states, accessibility). Build the UI from it; the demo shows the flow, DESIGN.md sets the final look.
 
 ## The product in one sentence

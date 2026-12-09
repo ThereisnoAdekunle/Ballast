@@ -121,7 +121,7 @@ export function SwapGuard({
       <p className="mt-3 text-xs text-[var(--muted)]">
         This is the decision a swap has to pass. If it allows, the Sign the swap panel builds the
         transaction with your wallet address, asks your wallet to sign it, and re-checks the guard
-        on that exact transaction first. Tailguard never holds a key.
+        on that exact transaction first. Ballast never holds a key.
       </p>
     </section>
   );

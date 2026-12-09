@@ -47,7 +47,7 @@ export function VerdictCard({
             </p>
           ) : (
             <p className="mt-2 max-w-prose text-sm text-[var(--muted)]">
-              Tailguard does not have enough measured data to estimate this exit. It will not guess.
+              Ballast does not have enough measured data to estimate this exit. It will not guess.
             </p>
           )}
         </div>

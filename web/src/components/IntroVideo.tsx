@@ -9,7 +9,7 @@ export function IntroVideo() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      for (const name of ['tailguard-intro.mp4', 'tailguard-intro.webm']) {
+      for (const name of ['ballast-intro.mp4', 'ballast-intro.webm']) {
         try {
           const r = await fetch(`/demo/${name}`, { method: 'HEAD' });
           const ct = r.headers.get('content-type') || '';

@@ -1,6 +1,6 @@
-# Tailguard demo video (3 minutes max)
+# Ballast demo video (3 minutes max)
 
-The landing page plays `/demo/tailguard-intro.mp4` on first visit. Until that file exists, it shows an animated beat-by-beat walkthrough. Record the real video per the roadmap beats and drop it at `web/public/demo/tailguard-intro.mp4` (poster: `web/public/demo/poster.jpg`).
+The landing page plays `/demo/ballast-intro.mp4` on first visit. Until that file exists, it shows an animated beat-by-beat walkthrough. Record the real video per the roadmap beats and drop it at `web/public/demo/ballast-intro.mp4` (poster: `web/public/demo/poster.jpg`).
 
 ## Capture script (aim 2:45)
 

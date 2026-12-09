@@ -18,7 +18,7 @@ export const STRESS_OPTIONS = [0.3, 0.5] as const;
 
 export const DEFAULT_SETTINGS: Settings = { limitPct: 2, stressDropPct: 0.5 };
 
-const KEY = 'tailguard-settings';
+const KEY = 'ballast-settings';
 
 function isStressOption(value: unknown): value is number {
   return typeof value === 'number' && (STRESS_OPTIONS as readonly number[]).includes(value);

@@ -1,6 +1,6 @@
-# Tailguard
+# Ballast
 
-An exit-risk checker for long-tail Solana tokens. Pick a token and a position size, and Tailguard
+An exit-risk checker for long-tail Solana tokens. Pick a token and a position size, and Ballast
 tells you what it would cost to get out — now, and after liquidity dries up — before you buy.
 Then read the same for every token a wallet holds.
 
@@ -36,7 +36,7 @@ cost, the largest position that still clears your limit, and which holdings need
 ## How CoinGecko data is used
 
 CoinGecko is the depth side of every number. From the onchain token snapshot
-(`/onchain/networks/solana/tokens/{mint}` and its pools) Tailguard reads the primary pool's reserve
+(`/onchain/networks/solana/tokens/{mint}` and its pools) Ballast reads the primary pool's reserve
 in USD, 24h volume, pool creation time, and how many pools the token trades in. Those feed the
 snapshot the engine models against.
 
@@ -56,7 +56,7 @@ All CoinGecko calls happen server-side (`api/`, `scripts/`). The key is read fro
   for the same order with `taker` set to the connected wallet, which is what makes Jupiter return a
   transaction; `/api/swap/execute` forwards the already-signed bytes and is never retried.
 - **Wallet:** `getTokenAccountsByOwner` for SPL balances, priced per mint. For signing, the browser
-  discovers Wallet Standard wallets and asks them to sign serialized transaction bytes; Tailguard
+  discovers Wallet Standard wallets and asks them to sign serialized transaction bytes; Ballast
   has no key material and no wallet SDK.
 
 ## The model and the proof
@@ -100,7 +100,7 @@ Open http://localhost:5173.
 
 Without `COINGECKO_API_KEY` the API starts in **demo mode**: it serves the recorded snapshots in
 `data/samples/` and labels every result with its recording time. Every screen works from those
-samples; the wallet dashboard refuses, because there are no recorded wallets and Tailguard will
+samples; the wallet dashboard refuses, because there are no recorded wallets and Ballast will
 not invent one.
 
 Production build:

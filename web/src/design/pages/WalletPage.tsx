@@ -109,7 +109,7 @@ export function WalletPage({
         <IconWallet className="w-8 h-8 text-text-quiet" />
         <h1 className="text-xl font-semibold text-text">Connect a wallet to review your holdings</h1>
         <p className="text-sm text-muted max-w-prose">
-          Tailguard reads your SPL token balances and models the exit cost of each position. Your key
+          Ballast reads your SPL token balances and models the exit cost of each position. Your key
           never leaves your wallet.
         </p>
         <button

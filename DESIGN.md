@@ -1,4 +1,4 @@
-# Tailguard design system (v2 — new visual identity)
+# Ballast design system (v2 — new visual identity)
 
 ## References (niche, dark-first analytics)
 CoinGecko, DexScreener, Birdeye, DefiLlama, Arkham, Nansen, Dune, Token Terminal, Solscan, Rugcheck.

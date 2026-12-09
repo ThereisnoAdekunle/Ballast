@@ -72,7 +72,7 @@ export async function fetchJson<T>(url: string, options: FetchJsonOptions = {}):
           method,
           headers: {
             accept: 'application/json',
-            'user-agent': 'tailguard/0.1',
+            'user-agent': 'ballast/0.1',
             ...headers,
           },
           body,

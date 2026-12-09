@@ -3,7 +3,7 @@ import { getWallets } from '@wallet-standard/app';
 /**
  * Wallet connection over the Wallet Standard, so no wallet-specific SDK is bundled and the
  * private key never leaves the wallet's own extension. Only two features are used: connect,
- * and `solana:signTransaction`, which takes serialized bytes and returns signed bytes. Tailguard
+ * and `solana:signTransaction`, which takes serialized bytes and returns signed bytes. Ballast
  * signs nothing itself and cannot access the key.
  */
 

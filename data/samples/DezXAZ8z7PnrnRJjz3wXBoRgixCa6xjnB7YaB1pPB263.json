@@ -1,5 +1,5 @@
 {
-  "kind": "tailguard-sample",
+  "kind": "ballast-sample",
   "recordedAt": "2026-12-02T20:11:30.388Z",
   "note": "Recorded from live APIs by scripts/probe.ts. Used by demo mode; not synthesised.",
   "snapshot": {

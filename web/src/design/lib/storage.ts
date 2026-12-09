@@ -1,7 +1,7 @@
 import type { ExitLimitPct, HistoryEntry, UserSettings } from '../types/ui';
 
-const SETTINGS_KEY_PREFIX = 'tailguard:settings:';
-const HISTORY_KEY_PREFIX = 'tailguard:history:';
+const SETTINGS_KEY_PREFIX = 'ballast:settings:';
+const HISTORY_KEY_PREFIX = 'ballast:history:';
 
 export const DEFAULT_SETTINGS: UserSettings = {
   defaultLimitPct: 5,

@@ -1,4 +1,4 @@
-const KEY = 'tailguard:metrics:v1';
+const KEY = 'ballast:metrics:v1';
 
 type Counts = { walletViews: number; swapExecutions: number; swapAttempts: number };
 

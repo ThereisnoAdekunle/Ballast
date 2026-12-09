@@ -93,7 +93,7 @@ export function SwapPanel({
         <h2 className="text-base font-medium">Sign the swap</h2>
         <p className="mt-1 text-sm text-[var(--muted)]">
           Demo mode serves recorded snapshots, so it will not build or send a live transaction.
-          Add a CoinGecko key, unset <code className="mono">TAILGUARD_DEMO</code>, and this panel
+          Add a CoinGecko key, unset <code className="mono">BALLAST_DEMO</code>, and this panel
           signs a real mainnet swap.
         </p>
       </section>
@@ -110,7 +110,7 @@ export function SwapPanel({
       </h2>
       <p className="mt-1 max-w-prose text-sm text-[var(--muted)]">
         The guard allowed this exit. Signing sends a real mainnet swap of {usd(sizeUsd)} of{' '}
-        {mintSymbol ?? 'this token'} to USDC at up to 0.5% slippage. Tailguard never sees your key;
+        {mintSymbol ?? 'this token'} to USDC at up to 0.5% slippage. Ballast never sees your key;
         your wallet signs one transaction and this page forwards the signed bytes.
       </p>
 

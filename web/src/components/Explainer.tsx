@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 
 /**
  * Cinematic product film. Self-playing, 2:45, loops. Designed to look like a polished
- * motion-graphics piece: kinetic typography, morphing data, real Tailguard UI in context.
+ * motion-graphics piece: kinetic typography, morphing data, real Ballast UI in context.
  * Record with any screen recorder, or ?record=1 to play once and hold on the end card.
  */
 const SCENES = [
@@ -283,7 +283,7 @@ function GuardScene({ t }: { t: number }) {
             </div>
           </div>
           <p className="mt-4 text-xs text-[var(--muted)]">
-            Tailguard never holds a key. Your wallet signs one transaction.
+            Ballast never holds a key. Your wallet signs one transaction.
           </p>
         </div>
       </div>
@@ -373,7 +373,7 @@ function CloseScene({ t }: { t: number }) {
     <div className="absolute inset-0 flex items-center justify-center px-12">
       <div className="w-full max-w-[900px] text-center">
         <h1 className={`text-6xl font-medium tracking-tight transition-all duration-700 ${t > 200 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
-          Tailguard
+          Ballast
         </h1>
         <p className={`mt-4 text-xl text-[var(--muted)] transition-all duration-700 delay-200 ${t > 500 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
           Exit risk for long-tail Solana tokens.

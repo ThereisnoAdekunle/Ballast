@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tailguard: full product demo</title>
+<title>Ballast: full product demo</title>
 <style>
 :root{--bg:#F6F8FA;--card:#fff;--line:#D8DEE4;--tx:#1B2430;--mu:#5B6773;--ac:#0B7A6E;--acb:#fff;--okbg:#DDF4EF;--ok:#0B6B60;--wnbg:#FCEFC7;--wn:#7A5200;--blbg:#FBE0E0;--bl:#9B1C1C;--c2:#B7791F;--c3:#C53030;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1116;--card:#161B22;--line:#262E38;--tx:#E6EDF3;--mu:#9AA7B4;--ac:#5EEAD4;--acb:#0E1116;--okbg:#0F2E2B;--ok:#5EEAD4;--wnbg:#3A2C0B;--wn:#F5B942;--blbg:#3A1416;--bl:#FF8A8A;--c2:#F5B942;--c3:#FF8A8A}}
@@ -65,7 +65,7 @@ ul,ol{padding-left:18px;margin:10px 0 16px;font-size:14px}li{margin:6px 0}
 </head>
 <body>
 <header class="nav">
-<div class="logo"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 24 6v8c0 6-4.2 10.2-10 12C8.2 24.2 4 20 4 14V6z" fill="none" stroke="var(--ac)" stroke-width="2"/></svg>Tailguard</div>
+<div class="logo"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 24 6v8c0 6-4.2 10.2-10 12C8.2 24.2 4 20 4 14V6z" fill="none" stroke="var(--ac)" stroke-width="2"/></svg>Ballast</div>
 <nav aria-label="Main"><a href="#check" data-v="check">Check</a><a href="#wallet" data-v="wallet">My Wallet</a><a href="#how" data-v="how">How it works</a></nav>
 <div class="rt"><span class="badge mu">Illustrative data</span><button class="btn p" id="wb" data-a="conn"></button></div>
 </header>
@@ -118,7 +118,7 @@ if(S.s==='history')b=`<div class="card sc"><h2>History</h2><table><thead><tr><th
 if(S.s==='settings')b=`<div class="card"><h2>Defaults</h2><label>Max exit cost I accept</label>${seg('lim',[2,5,10],S.L,1)}<label>Stress scenario for holdings</label>${seg('st',[.7,.5],S.st,0)}<button class="btn" data-a="reset">Reset demo</button></div>`;
 return `<div class="wg"><nav class="side" aria-label="Wallet sections">${secs.map(s=>`<button class="btn" data-a="sub" data-x="${s[0]}" ${S.s===s[0]?'aria-current="true"':''}>${s[1]}</button>`).join('')}</nav><div class="col">${b}</div></div>`}
 
-const vHow=()=>`<div class="col" style="max-width:760px"><div class="card"><h2>How Tailguard works</h2><ol><li><b>Pick a token and a size.</b> Paste a Solana token address and the amount you hold or plan to buy.</li><li><b>See the exit cost.</b> We estimate what it costs to sell that size, and what happens if liquidity drops 30% or 50%.</li><li><b>Swap with a guard.</b> Risky swaps are blocked or need a confirm, and one tap resizes to the max safe size.</li></ol></div><div class="card src"><h2>Data and method</h2><div><b>CoinGecko</b> <span>price, pool liquidity, volume, pool age</span></div><div><b>Solana RPC</b> <span>mint and freeze authority, holder concentration</span></div><div><b>Jupiter</b> <span>live quote used to cross-check the estimate</span></div><p class="mu">Exit cost is a model estimate, back-tested against Jupiter quotes. Every number shows its source and timestamp. Not financial advice.</p></div><div class="card"><h2>Non-custodial</h2><p class="mu">Tailguard never holds your funds or keys. You approve every transaction in your own wallet.</p></div></div>`;
+const vHow=()=>`<div class="col" style="max-width:760px"><div class="card"><h2>How Ballast works</h2><ol><li><b>Pick a token and a size.</b> Paste a Solana token address and the amount you hold or plan to buy.</li><li><b>See the exit cost.</b> We estimate what it costs to sell that size, and what happens if liquidity drops 30% or 50%.</li><li><b>Swap with a guard.</b> Risky swaps are blocked or need a confirm, and one tap resizes to the max safe size.</li></ol></div><div class="card src"><h2>Data and method</h2><div><b>CoinGecko</b> <span>price, pool liquidity, volume, pool age</span></div><div><b>Solana RPC</b> <span>mint and freeze authority, holder concentration</span></div><div><b>Jupiter</b> <span>live quote used to cross-check the estimate</span></div><p class="mu">Exit cost is a model estimate, back-tested against Jupiter quotes. Every number shows its source and timestamp. Not financial advice.</p></div><div class="card"><h2>Non-custodial</h2><p class="mu">Ballast never holds your funds or keys. You approve every transaction in your own wallet.</p></div></div>`;
 
 function openM(){const t=T[S.i],z=S.z,c=slip(t,z),l=lv(c),sf=safe(t);
 if(l==='bl')S.h.unshift(['Just now','Blocked swap',t.n,z,c,'bl']);
