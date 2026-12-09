@@ -234,6 +234,8 @@ export interface OnchainBasisResponse {
  scannedCount: number;
  unpricedCount: number;
  truncated: boolean;
+ /** True when the scan ran out of its time budget before replaying every transaction. */
+ partial: boolean;
  windowStartIso: string | null;
  asOfIso: string;
 }

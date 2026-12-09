@@ -435,7 +435,7 @@ app.get('/api/wallet/:address', async (req, res, next) => {
   });
 
   /**
- * Basis scans replay up to 100 transactions over the RPC, so results are held for 10 minutes.
+ * Basis scans replay up to 30 transactions over the RPC, so results are held for 10 minutes.
  * The cache is per-instance memory; a restart simply rescans.
  */
 const basisCache = new Map<string, { at: number; result: OnchainBasisResult }>();
@@ -457,7 +457,9 @@ app.get('/api/wallet/:address/basis/:mint', async (req, res, next) => {
  }
 
  try {
- const result = await getOnchainBasis(wallet, mint);
+ const limitRaw = Number(req.query.limit);
+ const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? limitRaw : undefined;
+ const result = await getOnchainBasis(wallet, mint, limit);
  basisCache.set(key, { at: Date.now(), result });
  res.json(result);
  } catch (error) {

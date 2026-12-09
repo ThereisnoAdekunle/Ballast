@@ -83,7 +83,7 @@ export function HoldingDetail({
  ? ` since ${new Date(result.windowStartIso).toLocaleDateString()}`
  : '';
  setBasisCoverage(
- `Onchain estimate · ${result.scannedCount} transactions scanned${since}${result.truncated ? ' (capped, older history not included)' : ''}`,
+ `Onchain estimate · ${result.scannedCount} transactions scanned${since}${result.truncated ? ' (capped, older history not included)' : ''}${result.partial ? ' (partial scan — time budget reached)' : ''}`,
  );
  } catch (cause: unknown) {
  setBasisError(cause instanceof Error ? cause.message : String(cause));

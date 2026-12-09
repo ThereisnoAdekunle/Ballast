@@ -27,6 +27,10 @@ const CONCURRENCY = 3;
 /** A body-level JSON-RPC 429: throttled per-method, worth retrying with backoff. */
 const RPC_RETRY_DELAY_MS = 1_500;
 const RPC_MAX_RETRIES = 2;
+/** Wall-clock ceiling for the whole scan. The serverless function has a hard
+ * timeout, so the scan answers with whatever it attributed by then rather than
+ * dying mid-flight. A partial scan is labelled via the coverage fields. */
+const SCAN_BUDGET_MS = 20_000;
 
 interface TokenBalanceEntry {
 owner?: string;
@@ -98,6 +102,9 @@ scannedCount: number;
 unpricedCount: number;
 /** Whether the window hit the cap (history may be older). */
 truncated: boolean;
+/** Whether the scan ran out of its time budget before replaying every fetched
+ * transaction. A partial scan is honest about it rather than silent. */
+partial: boolean;
 /** Block time of the oldest replayed transaction, ISO. */
 windowStartIso: string | null;
 /** When the scan ran, ISO. */
@@ -183,7 +190,11 @@ const usdPerUnit = state.spentUsd / Number(state.acquiredUnits);
 return usdPerUnit * Number(state.positionBase);
 }
 
-async function rpcCall<T>(method: string, params: unknown[]): Promise<T> {
+async function rpcCall<T>(
+method: string,
+params: unknown[],
+options: { timeoutMs?: number } = {},
+): Promise<T> {
 for (let attempt = 0; ; attempt += 1) {
 const body = await fetchJson<{ jsonrpc: string; result?: T; error?: { code: number; message: string } }>(
 env.solanaRpcUrl,
@@ -193,6 +204,7 @@ headers: { 'content-type': 'application/json' },
 body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
 cacheKey: `rpc:${method}:${JSON.stringify(params)}`,
 cacheTtlMs: 10 * 60_000,
+...(options.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
 },
 );
 // A throttled call comes back as a 200 with a JSON-RPC error body, which fetchJson's
@@ -215,15 +227,19 @@ return body.result;
  * Derives the cost basis of one wallet's position in one mint from its
  * signature history. Throws DataUnavailableError when history cannot be read.
  */
-export async function getOnchainBasis(wallet: string, mint: string): Promise<OnchainBasisResult> {
+export async function getOnchainBasis(wallet: string, mint: string, limit?: number): Promise<OnchainBasisResult> {
+const cap = Math.min(Math.max(limit ?? MAX_SIGNATURES, 1), MAX_SIGNATURES);
+const scanStartedAt = Date.now();
+const budgetLeft = (): number => Math.max(SCAN_BUDGET_MS - (Date.now() - scanStartedAt), 0);
 const sigs = await rpcCall<SignatureEntry[]>('getSignaturesForAddress', [
 wallet,
-{ limit: MAX_SIGNATURES, commitment: 'confirmed', mentions: [mint] },
+{ limit: cap, commitment: 'confirmed', mentions: [mint] },
 ]);
 
 const live = sigs.filter((s) => s.err === null);
 // Null when the SOL price cannot be fetched — SOL-side flows then stay unpriced, never guessed.
-const solPriceUsd = await getSolPriceUsd();
+// A null SOL price leaves SOL-side flows unpriced but does not fail the scan.
+const solPriceUsd = await getSolPriceUsd().catch(() => null);
 
 const usdcDeltaPerSig = new Map<string, bigint>();
 const solDeltaPerSig = new Map<string, bigint>();
@@ -231,17 +247,26 @@ const tokenDeltaPerSig = new Map<string, bigint>();
 const oldestBySig = new Map<string, number | null>();
 
 // Fetch transactions in a small concurrent pool; failures are counted, not thrown.
+// Each call carries a short timeout and the whole pool checks the scan budget, so a
+// throttled or slow RPC answers with a labelled partial scan instead of stalling.
 let unpricedCount = 0;
+let partial = false;
 const queue = [...live];
 const workers = Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
 while (queue.length > 0) {
+if (budgetLeft() <= 0) {
+partial = true;
+// Stop fetching; whatever is already attributed still replays below.
+queue.length = 0;
+break;
+}
 const entry = queue.shift();
 if (!entry) continue;
 try {
 const tx = await rpcCall<ParsedTransaction>('getTransaction', [
 entry.signature,
 { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 },
-]);
+], { timeoutMs: Math.min(10_000, budgetLeft()) });
 if (!tx?.meta || tx.meta.err !== null) {
 unpricedCount += 1;
 continue;
@@ -309,7 +334,8 @@ state.acquiredUnits > 0n && state.spentUsd > 0
 netTokenBase: state.positionBase.toString(),
 scannedCount: ordered.length,
 unpricedCount,
-truncated: sigs.length >= MAX_SIGNATURES,
+truncated: sigs.length >= cap,
+partial,
 windowStartIso: state.oldestBlockTime !== null ? new Date(state.oldestBlockTime * 1000).toISOString() : null,
 asOfIso: new Date().toISOString(),
 };
