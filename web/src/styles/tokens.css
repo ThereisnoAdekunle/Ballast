@@ -33,6 +33,15 @@
 --block-tint: rgba(239, 68, 68, 0.12);
 --block-border: rgba(239, 68, 68, 0.4);
 
+/* Ambient mesh line colors — dark mode: full palette, calm opacity */
+--mesh-1: #22d3ee;
+--mesh-2: #60a5fa;
+--mesh-3: #4ade80;
+--mesh-4: #facc15;
+--mesh-5: #f472b6;
+--mesh-6: #ef4444;
+--mesh-opacity: 0.22;
+
 /* Legacy aliases kept for existing components */
 --line: var(--border);
 --ok: var(--clear);
@@ -115,97 +124,25 @@ animation: none;
 }
 }
 
-/* Ambient background: slow-drifting light pools behind every page. Palette-bound (accent
-tints only), theme- and route-aware, never interactive. Decorative only — no content. */
-.ambient {
+/* Ambient mesh: a static plexus behind every page. Fixed, non-interactive, never animated —
+the screen must not shake. Colors ride --mesh-* tokens, so the light theme re-inks the same
+design in dark slate instead of repainting a different pattern. */
+.ambient-mesh {
 position: fixed;
 inset: 0;
-z-index: 0;
+z-index: -1;
 pointer-events: none;
-overflow: hidden;
 }
 
-.ambient::before,
-.ambient::after {
-content: '';
-position: absolute;
-width: 90vmax;
-height: 90vmax;
-border-radius: 50%;
-opacity: 0.07;
-will-change: transform;
+.ambient-mesh svg {
+display: block;
+width: 100%;
+height: 100%;
 }
 
-:root[data-route='/'] .ambient::before {
-background: radial-gradient(closest-side, var(--accent), transparent 65%);
-top: -35vmax;
-left: -25vmax;
-animation: ambient-drift-a 80s linear infinite alternate;
-}
-
-:root[data-route='/'] .ambient::after {
-background: radial-gradient(closest-side, var(--accent), transparent 65%);
-bottom: -40vmax;
-right: -20vmax;
-animation: ambient-drift-b 95s linear infinite alternate;
-}
-
-:root[data-route='/wallet'] .ambient::before {
-background: radial-gradient(closest-side, var(--clear), transparent 65%);
-top: -30vmax;
-right: -25vmax;
-animation: ambient-drift-b 85s linear infinite alternate;
-}
-
-:root[data-route='/wallet'] .ambient::after {
-background: radial-gradient(closest-side, var(--clear), transparent 65%);
-bottom: -35vmax;
-left: -25vmax;
-animation: ambient-drift-a 100s linear infinite alternate;
-}
-
-:root[data-route='/how-it-works'] .ambient::before {
-background: radial-gradient(closest-side, var(--accent), transparent 65%);
-top: -40vmax;
-right: -30vmax;
-animation: ambient-drift-a 90s linear infinite alternate;
-}
-
-:root[data-route='/how-it-works'] .ambient::after {
-background: radial-gradient(closest-side, var(--accent), transparent 65%);
-bottom: -30vmax;
-left: -20vmax;
-animation: ambient-drift-b 75s linear infinite alternate;
-}
-
-@keyframes ambient-drift-a {
-from {
-transform: translate3d(0, 0, 0) scale(1);
-}
-to {
-transform: translate3d(12vmax, 10vmax, 0) scale(1.15);
-}
-}
-
-@keyframes ambient-drift-b {
-from {
-transform: translate3d(0, 0, 0) scale(1.1);
-}
-to {
-transform: translate3d(-10vmax, -8vmax, 0) scale(1);
-}
-}
-
-@media (prefers-reduced-motion: reduce) {
-.ambient::before,
-.ambient::after {
-animation: none;
-}
-}
-
-:root[data-theme='light'] .ambient::before,
-:root[data-theme='light'] .ambient::after {
-opacity: 0.05;
+.ambient-mesh line {
+stroke-width: 1;
+opacity: var(--mesh-opacity);
 }
 
 /* Custom range slider */
@@ -232,8 +169,6 @@ cursor: grab;
 }
 
 input[type='range'].tg-slider::-moz-range-thumb {
--webkit-appearance: none;
-appearance: none;
 width: 18px;
 height: 18px;
 border-radius: 999px;
@@ -288,4 +223,13 @@ border-radius: 8px !important;
 --block-tint: rgba(185, 28, 28, 0.1);
 --block-border: rgba(185, 28, 28, 0.4);
 --focus: var(--accent);
+
+/* Same mesh design, re-inked in dark slate so it reads on the white canvas */
+--mesh-1: #1b2430;
+--mesh-2: #334155;
+--mesh-3: #1b2430;
+--mesh-4: #475569;
+--mesh-5: #334155;
+--mesh-6: #1b2430;
+--mesh-opacity: 0.14;
 }

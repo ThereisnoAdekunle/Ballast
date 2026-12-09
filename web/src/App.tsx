@@ -13,6 +13,7 @@ import { CheckPage } from './design/pages/CheckPage';
 import { WalletPage } from './design/pages/WalletPage';
 import { HowItWorksPage } from './design/pages/HowItWorksPage';
 import { DesignGallery } from './design/pages/DesignGallery';
+import { AmbientMesh } from './design/components/AmbientMesh';
 
 function routeFromHash(hash: string): AppRoute {
   if (hash.startsWith('#/wallet')) return '/wallet';
@@ -221,13 +222,12 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-document.documentElement.dataset.route = route;
     try {
       window.localStorage.setItem('ballast-theme', theme);
     } catch {
       // Storage can be blocked; the theme still applies for this page view.
     }
-  }, [theme, route]);
+  }, [theme]);
 
   function navigate(next: AppRoute) {
     window.location.hash = hashForRoute(next);
@@ -247,7 +247,7 @@ document.documentElement.dataset.route = route;
 
   return (
     <div className="min-h-dvh text-text">
-<div aria-hidden="true" className="ambient" />
+<AmbientMesh />
       <Navbar
         route={route}
         onNavigate={navigate}
