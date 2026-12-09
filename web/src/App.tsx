@@ -221,12 +221,13 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+document.documentElement.dataset.route = route;
     try {
       window.localStorage.setItem('ballast-theme', theme);
     } catch {
       // Storage can be blocked; the theme still applies for this page view.
     }
-  }, [theme]);
+  }, [theme, route]);
 
   function navigate(next: AppRoute) {
     window.location.hash = hashForRoute(next);
@@ -245,7 +246,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-dvh bg-bg text-text">
+    <div className="min-h-dvh text-text">
+<div aria-hidden="true" className="ambient" />
       <Navbar
         route={route}
         onNavigate={navigate}

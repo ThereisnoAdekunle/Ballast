@@ -88,7 +88,7 @@ app.get('/api/trending', async (_req, res, next) => {
       mode: 'live',
       note: null,
       fetchedAt,
-      entries: pools.slice(0, 10).map((pool) => ({
+      entries: pools.map((pool) => ({
         mint: pool.mint,
         symbol: pool.symbol,
         volume24hUsd: pool.volume24hUsd,

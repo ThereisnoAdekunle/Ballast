@@ -115,6 +115,99 @@ animation: none;
 }
 }
 
+/* Ambient background: slow-drifting light pools behind every page. Palette-bound (accent
+tints only), theme- and route-aware, never interactive. Decorative only — no content. */
+.ambient {
+position: fixed;
+inset: 0;
+z-index: 0;
+pointer-events: none;
+overflow: hidden;
+}
+
+.ambient::before,
+.ambient::after {
+content: '';
+position: absolute;
+width: 90vmax;
+height: 90vmax;
+border-radius: 50%;
+opacity: 0.07;
+will-change: transform;
+}
+
+:root[data-route='/'] .ambient::before {
+background: radial-gradient(closest-side, var(--accent), transparent 65%);
+top: -35vmax;
+left: -25vmax;
+animation: ambient-drift-a 80s linear infinite alternate;
+}
+
+:root[data-route='/'] .ambient::after {
+background: radial-gradient(closest-side, var(--accent), transparent 65%);
+bottom: -40vmax;
+right: -20vmax;
+animation: ambient-drift-b 95s linear infinite alternate;
+}
+
+:root[data-route='/wallet'] .ambient::before {
+background: radial-gradient(closest-side, var(--clear), transparent 65%);
+top: -30vmax;
+right: -25vmax;
+animation: ambient-drift-b 85s linear infinite alternate;
+}
+
+:root[data-route='/wallet'] .ambient::after {
+background: radial-gradient(closest-side, var(--clear), transparent 65%);
+bottom: -35vmax;
+left: -25vmax;
+animation: ambient-drift-a 100s linear infinite alternate;
+}
+
+:root[data-route='/how-it-works'] .ambient::before {
+background: radial-gradient(closest-side, var(--accent), transparent 65%);
+top: -40vmax;
+right: -30vmax;
+animation: ambient-drift-a 90s linear infinite alternate;
+}
+
+:root[data-route='/how-it-works'] .ambient::after {
+background: radial-gradient(closest-side, var(--accent), transparent 65%);
+bottom: -30vmax;
+left: -20vmax;
+animation: ambient-drift-b 75s linear infinite alternate;
+}
+
+@keyframes ambient-drift-a {
+from {
+transform: translate3d(0, 0, 0) scale(1);
+}
+to {
+transform: translate3d(12vmax, 10vmax, 0) scale(1.15);
+}
+}
+
+@keyframes ambient-drift-b {
+from {
+transform: translate3d(0, 0, 0) scale(1.1);
+}
+to {
+transform: translate3d(-10vmax, -8vmax, 0) scale(1);
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+.ambient::before,
+.ambient::after {
+animation: none;
+}
+}
+
+:root[data-theme='light'] .ambient::before,
+:root[data-theme='light'] .ambient::after {
+opacity: 0.05;
+}
+
 /* Custom range slider */
 input[type='range'].tg-slider {
 -webkit-appearance: none;

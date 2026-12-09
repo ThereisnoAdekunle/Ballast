@@ -188,6 +188,15 @@ if (rotating) { setBusy(false); return; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [submittedMint, sizeUsd, limitPct, reloadToken]);
 
+// Relentless refresh: reload the trending list every 60s (the server cache window) so the
+// rotation always cycles tokens that are hot right now, not just what was hot at mount.
+useEffect(() => {
+const id = window.setInterval(() => {
+getTrending().then((response) => setTrending(response.entries)).catch(() => {});
+}, 60_000);
+return () => window.clearInterval(id);
+}, []);
+
 // Trending rotation: fetch the hot-mint list once, then advance every ROTATE_MS until the
 // user interacts. A failed fetch simply means no rotation; the check errors surface it.
 useEffect(() => {
@@ -352,7 +361,7 @@ pauseRotation();
 
       {rotating && trending.length >= 2 && (
 <div className="text-xs text-text-quiet">
-Cycling trending tokens · {rotateIndex + 1}/{trending.length} · type a mint to stop
+Cycling trending tokens · type a mint to stop
 </div>
 )}
 
