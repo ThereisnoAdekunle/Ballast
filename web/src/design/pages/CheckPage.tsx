@@ -22,6 +22,8 @@ import type { CurvePoint, ExitLimitPct, StressCase, Verdict as DesignVerdict } f
 
 const DEBOUNCE_MS = 280;
 const LIMITS: ExitLimitPct[] = [2, 5, 10];
+// Bonk — the marquee long-tail token, loaded on arrival so the page shows real output before any wallet connects.
+const DEFAULT_MINT = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 
 function toDesignVerdict(v: Verdict): DesignVerdict | null {
   return v === 'UNAVAILABLE' ? null : v;
@@ -116,13 +118,15 @@ export function CheckPage({
   useEffect(() => {
     const hash = window.location.hash;
     const qi = hash.indexOf('?');
-    if (qi === -1) return;
-    const params = new URLSearchParams(hash.slice(qi + 1));
+        const params = qi === -1 ? new URLSearchParams() : new URLSearchParams(hash.slice(qi + 1));
     const m = params.get('mint');
     const s = params.get('size');
     if (m) {
       setMint(m);
       setSubmittedMint(m);
+} else {
+setMint(DEFAULT_MINT);
+setSubmittedMint(DEFAULT_MINT);
     }
     if (s) {
       const parsed = Number(s);

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { TailguardMark } from './Icons';
+import { BallastMark } from './Icons';
 
 export type AppRoute = '/' | '/wallet' | '/how-it-works' | '/design';
 
@@ -35,8 +35,8 @@ export function Navbar({ route, onNavigate, isDemoMode, rightSlot }: NavbarProps
             onClick={() => onNavigate('/')}
             className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-text shrink-0"
           >
-            <TailguardMark size={24} />
-            <span>Tailguard</span>
+            <BallastMark size={24} />
+            <span>Ballast</span>
           </button>
 
           <nav aria-label="Primary navigation" className="flex items-center gap-1 shrink-0">

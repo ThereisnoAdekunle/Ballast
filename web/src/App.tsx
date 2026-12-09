@@ -36,7 +36,7 @@ function hashForRoute(route: AppRoute): string {
 
 function initialTheme(): 'dark' | 'light' {
   try {
-    const stored = window.localStorage.getItem('tailguard-theme');
+    const stored = window.localStorage.getItem('ballast-theme');
     if (stored === 'light' || stored === 'dark') return stored;
   } catch {
     // Storage can be blocked; the default theme still applies.
@@ -222,7 +222,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try {
-      window.localStorage.setItem('tailguard-theme', theme);
+      window.localStorage.setItem('ballast-theme', theme);
     } catch {
       // Storage can be blocked; the theme still applies for this page view.
     }
