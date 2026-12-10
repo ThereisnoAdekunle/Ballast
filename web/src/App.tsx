@@ -232,13 +232,13 @@ const [bootStage, setBootStage] = useState<'in' | 'leaving' | 'done'>('in');
   }, [theme]);
 
   useEffect(() => {
-const maxHint = window.setTimeout(() => setBootStage((s) => (s === 'in' ? 'leaving' : s)), 5000);
+const maxHint = window.setTimeout(() => setBootStage((s) => (s === 'in' ? 'leaving' : s)), 1200);
 return () => window.clearTimeout(maxHint);
 }, []);
 
 useEffect(() => {
 if (bootStage !== 'leaving') return;
-const t = window.setTimeout(() => setBootStage('done'), 800);
+const t = window.setTimeout(() => setBootStage('done'), 220);
 return () => window.clearTimeout(t);
 }, [bootStage]);
 

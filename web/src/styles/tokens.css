@@ -1,11 +1,11 @@
 ﻿/* Ballast design tokens. Source of truth: DESIGN.md + scratch design spec. */
 :root {
 /* Deep cool near-black canvas & elevated surfaces */
---bg: #090d12;
---surface: #0f151d;
---surface-elevated: #151d27;
---surface-hover: #19222e;
---raised: #151d27;
+--bg: #0a0d12;
+--surface: #12171e;
+--surface-elevated: #1a2029;
+--surface-hover: #1f2733;
+--raised: #1a2029;
 
 /* Crisp text hierarchy */
 --text: #e8eef5;
@@ -16,30 +16,30 @@
 --border: #1e2936;
 --border-strong: #2c3b4d;
 
-/* Restrained electric cyan accent (interactive elements & metrics only) */
---accent: #22d3ee;
---accent-fg: #090d12;
---accent-tint: rgba(34, 211, 238, 0.1);
---accent-border: rgba(34, 211, 238, 0.35);
+/* Single teal accent (interactive elements & metrics only) */
+--accent: #2dd4bf;
+--accent-fg: #0a0d12;
+--accent-tint: rgba(45, 212, 191, 0.1);
+--accent-border: rgba(45, 212, 191, 0.35);
 
 /* Semantic risk states (never used for decoration) */
---clear: #22c55e;
---clear-tint: rgba(34, 197, 94, 0.1);
---clear-border: rgba(34, 197, 94, 0.3);
---warn: #f59e0b;
---warn-tint: rgba(245, 158, 11, 0.11);
---warn-border: rgba(245, 158, 11, 0.34);
---block: #ef4444;
---block-tint: rgba(239, 68, 68, 0.12);
---block-border: rgba(239, 68, 68, 0.4);
+--clear: #34d399;
+--clear-tint: rgba(52, 211, 153, 0.1);
+--clear-border: rgba(52, 211, 153, 0.3);
+--warn: #fbbf24;
+--warn-tint: rgba(251, 191, 36, 0.11);
+--warn-border: rgba(251, 191, 36, 0.34);
+--block: #f87171;
+--block-tint: rgba(248, 113, 113, 0.12);
+--block-border: rgba(248, 113, 113, 0.4);
 
 /* Ambient mesh line colors — dark mode: full palette, calm opacity */
---mesh-1: #22d3ee;
+--mesh-1: #2dd4bf;
 --mesh-2: #60a5fa;
 --mesh-3: #4ade80;
 --mesh-4: #facc15;
 --mesh-5: #f472b6;
---mesh-6: #ef4444;
+--mesh-6: #f87171;
 --mesh-opacity: 0.22;
 
 /* Legacy aliases kept for existing components */
@@ -166,6 +166,16 @@ border-radius: 999px;
 background: var(--accent);
 border: 2px solid var(--bg);
 cursor: grab;
+transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+input[type='range'].tg-slider::-webkit-slider-thumb:hover {
+transform: scale(1.08);
+}
+
+input[type='range'].tg-slider:active::-webkit-slider-thumb {
+cursor: grabbing;
+transform: scale(1.02);
 }
 
 input[type='range'].tg-slider::-moz-range-thumb {
@@ -175,6 +185,66 @@ border-radius: 999px;
 background: var(--accent);
 border: 2px solid var(--bg);
 cursor: grab;
+transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+input[type='range'].tg-slider::-moz-range-thumb:hover {
+transform: scale(1.08);
+}
+
+input[type='range'].tg-slider:active::-moz-range-thumb {
+cursor: grabbing;
+transform: scale(1.02);
+}
+
+/* Form fields: calm hairline, accent only on focus; never a glow */
+input:not([type='range']):not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+transition: border-color 180ms cubic-bezier(0.2, 0, 0, 1), background-color 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+input:not([type='range']):not([type='checkbox']):not([type='radio']):hover,
+select:hover,
+textarea:hover {
+border-color: var(--border-strong);
+}
+
+input:not([type='range']):not([type='checkbox']):not([type='radio']):focus,
+select:focus,
+textarea:focus {
+border-color: var(--accent-border);
+outline: none;
+box-shadow: none;
+}
+
+input:not([type='range']):not([type='checkbox']):not([type='radio']):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+outline: 2px solid var(--accent);
+outline-offset: 1px;
+}
+
+button {
+transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1), transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+button:not(:disabled):active {
+transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+input[type='range'].tg-slider::-webkit-slider-thumb,
+input[type='range'].tg-slider::-moz-range-thumb,
+input:not([type='range']):not([type='checkbox']):not([type='radio']),
+select,
+textarea,
+button {
+transition: none;
+}
+button:not(:disabled):active {
+transform: none;
+}
 }
 
 /* Wallet adapter modal theme alignment */

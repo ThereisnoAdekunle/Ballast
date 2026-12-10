@@ -1,0 +1,35 @@
+{
+  "token": "BONK",
+  "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+  "model": {
+    "name": "calibrated-power-law",
+    "coefficient": 0.03791476918969128,
+    "exponent": 0.47809536756680515,
+    "formula": "exitCostFraction = coefficient * (sizeUsd / liquidityUsd) ^ exponent",
+    "fittedAt": "2026-12-04T19:02:15.707Z",
+    "fitPoints": 15,
+    "fitTokens": 3,
+    "medianAbsErrorPctPoints": 0.1658,
+    "maxAbsErrorPctPoints": 4.2257,
+    "note": "Cost compares a Jupiter route with CoinGecko's pool price, so it includes any spread between the two sources."
+  },
+  "provenance": "Model-derived from data/model.json calibration samples captured 2026-12-04. Liquidity below is the 2026-12-04 sample depth, NOT live-current. Re-capture live output at record time.",
+  "liquidityUsdSample": 189475.7067,
+  "maxSafeSizeUsd": {
+    "atLimit2Pct": 49721.37,
+    "atLimit5Pct_note": "337977.25 exceeds the pool itself — model extrapolation artifact, do not present on camera"
+  },
+  "points": [
+    {"sizeUsd": 100, "currentLiquidityPct": 0.1028, "drop30Pct": 0.1219, "drop50Pct": 0.1431},
+    {"sizeUsd": 250, "currentLiquidityPct": 0.1592, "drop30Pct": 0.1889, "drop50Pct": 0.2218},
+    {"sizeUsd": 500, "currentLiquidityPct": 0.2218, "drop30Pct": 0.2631, "drop50Pct": 0.3090},
+    {"sizeUsd": 1000, "currentLiquidityPct": 0.3090, "drop30Pct": 0.3664, "drop50Pct": 0.4304},
+    {"sizeUsd": 2000, "currentLiquidityPct": 0.4304, "drop30Pct": 0.5104, "drop50Pct": 0.5995},
+    {"sizeUsd": 5000, "currentLiquidityPct": 0.6670, "drop30Pct": 0.7910, "drop50Pct": 0.9290},
+    {"sizeUsd": 10000, "currentLiquidityPct": 0.9290, "drop30Pct": 1.1017, "drop50Pct": 1.2940},
+    {"sizeUsd": 20000, "currentLiquidityPct": 1.2940, "drop30Pct": 1.5346, "drop50Pct": 1.8024},
+    {"sizeUsd": 50000, "currentLiquidityPct": 2.0054, "drop30Pct": 2.3782, "drop50Pct": 2.7933},
+    {"sizeUsd": 100000, "currentLiquidityPct": 2.7933, "drop30Pct": 3.3126, "drop50Pct": 3.8907}
+  ],
+  "storyBeatNote": "At the 2% limit, $100,000 at this depth costs 2.79% -> BLOCK (>2x limit); resize to maxSafeSizeUsd.atLimit2Pct -> 2.00% -> CLEAR. At the default 5% limit this depth does not BLOCK at plausible sizes. A canonical BLOCK->resize->CLEAR example captured from LIVE output is not measured yet — shoot one on a token/size where live output actually BLOCKs, or drop the beat."
+}

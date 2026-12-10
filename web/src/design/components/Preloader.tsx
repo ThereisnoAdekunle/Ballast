@@ -7,7 +7,7 @@ return (
 </svg>
 <div className="boot-word" aria-hidden="true">
 {'Ballast'.split('').map((ch, i) => (
-<span key={i} style={{ animationDelay: `${500 + i * 110}ms` }}>{ch}</span>
+<span key={i} style={{ animationDelay: `${120 + i * 40}ms` }}>{ch}</span>
 ))}
 </div>
 <div className="boot-bar"><span /></div>

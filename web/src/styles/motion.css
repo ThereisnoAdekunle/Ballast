@@ -1,11 +1,11 @@
 ﻿:root {
---ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+--ease-out: cubic-bezier(0.2, 0, 0, 1);
 --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 --dur-fast: 160ms;
---dur-med: 320ms;
---dur-slow: 560ms;
+--dur-med: 220ms;
+--dur-slow: 220ms;
 }
-.reveal { opacity: 0; transform: translateY(14px); transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+.reveal { opacity: 0; transform: translateY(8px); transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
 .reveal.is-in-view { opacity: 1; transform: none; }
 .lift { transition: transform var(--dur-med) var(--ease-out), border-color var(--dur-med) var(--ease-out); }
 .lift:hover { transform: translateY(-2px); }
@@ -15,7 +15,7 @@
 .boot-logo, .boot-word span, .boot-bar span { animation: none !important; opacity: 1 !important; transform: none !important; }
 .boot-bar span { width: 100% !important; }
 }
-/* Boot preloader — staged: mark breathes in, wordmark rises, bar fills, veil lifts. */
+/* Boot preloader — short and intentional: mark fades in, wordmark rises, bar fills, veil lifts. No looping. */
 .boot-loader {
 position: fixed;
 inset: 0;
@@ -24,21 +24,20 @@ display: flex;
 flex-direction: column;
 align-items: center;
 justify-content: center;
-gap: 22px;
+gap: 18px;
 background: var(--bg);
 color: var(--text);
-transition: opacity 800ms var(--ease-out), transform 800ms var(--ease-out);
+transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
 }
-.boot-loader-leave { opacity: 0; transform: translateY(-24px); pointer-events: none; }
-.boot-loader-leave .boot-logo { animation: boot-logo-out 800ms var(--ease-in-out) both; }
-.boot-logo { color: var(--text); animation: boot-logo-in 1100ms var(--ease-out) both, boot-logo-breathe 3.2s ease-in-out 1100ms infinite alternate; }
-.boot-word { font-family: Inter, system-ui, sans-serif; font-size: 2.5rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1; color: var(--text); }
-.boot-word span { display: inline-block; opacity: 0; transform: translateY(16px); animation: boot-letter-in 600ms var(--ease-out) both; }
-.boot-bar { width: 180px; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; opacity: 0; animation: boot-bar-in 400ms var(--ease-out) 350ms both; }
-.boot-bar span { display: block; height: 100%; width: 0; background: var(--accent); animation: boot-bar-fill 3600ms var(--ease-in-out) 350ms both; }
-@keyframes boot-logo-in { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
-@keyframes boot-logo-breathe { from { transform: scale(1); } to { transform: scale(1.045); } }
-@keyframes boot-logo-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.94) translateY(-8px); } }
-@keyframes boot-letter-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.boot-loader-leave { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+.boot-loader-leave .boot-logo { animation: boot-logo-out 220ms var(--ease-out) both; }
+.boot-logo { color: var(--text); animation: boot-logo-in 220ms var(--ease-out) both; }
+.boot-word { font-family: Inter, system-ui, sans-serif; font-size: 2rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1; color: var(--text); }
+.boot-word span { display: inline-block; opacity: 0; transform: translateY(8px); animation: boot-letter-in 200ms var(--ease-out) both; }
+.boot-bar { width: 160px; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; opacity: 0; animation: boot-bar-in 160ms var(--ease-out) 80ms both; }
+.boot-bar span { display: block; height: 100%; width: 0; background: var(--accent); animation: boot-bar-fill 900ms var(--ease-out) 80ms both; }
+@keyframes boot-logo-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes boot-logo-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.98); } }
+@keyframes boot-letter-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes boot-bar-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes boot-bar-fill { 0% { width: 0; } 55% { width: 62%; } 100% { width: 100%; } }
+@keyframes boot-bar-fill { 0% { width: 0; } 100% { width: 100%; } }
