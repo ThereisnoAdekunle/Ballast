@@ -15,6 +15,7 @@ import { HowItWorksPage } from './design/pages/HowItWorksPage';
 import { DesignGallery } from './design/pages/DesignGallery';
 import { AmbientMesh } from './design/components/AmbientMesh';
 import { Preloader } from './design/components/Preloader';
+import { IntroGate } from './design/components/IntroGate';
 
 function routeFromHash(hash: string): AppRoute {
   if (hash.startsWith('#/wallet')) return '/wallet';
@@ -200,7 +201,7 @@ export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(initialTheme);
   const [wallet, setWallet] = useState<ConnectedWallet | null>(null);
   const [connectSignal, setConnectSignal] = useState(0);
-const [bootStage, setBootStage] = useState<'in' | 'leaving' | 'done'>('in');
+const [bootStage, setBootStage] = useState<'gate' | 'in' | 'leaving' | 'done'>('gate');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -232,9 +233,10 @@ const [bootStage, setBootStage] = useState<'in' | 'leaving' | 'done'>('in');
   }, [theme]);
 
   useEffect(() => {
-const maxHint = window.setTimeout(() => setBootStage((s) => (s === 'in' ? 'leaving' : s)), 1200);
+if (bootStage !== 'in') return;
+const maxHint = window.setTimeout(() => setBootStage('leaving'), 3000);
 return () => window.clearTimeout(maxHint);
-}, []);
+}, [bootStage]);
 
 useEffect(() => {
 if (bootStage !== 'leaving') return;
@@ -260,7 +262,8 @@ function navigate(next: AppRoute) {
 
   return (
     <div className="min-h-dvh text-text">
-{bootStage !== 'done' && <Preloader leaving={bootStage === 'leaving'} />}
+{bootStage === 'gate' && <IntroGate onDone={() => setBootStage('in')} />}
+{bootStage === 'in' || bootStage === 'leaving' ? <Preloader leaving={bootStage === 'leaving'} /> : null}
 <AmbientMesh />
       <Navbar
         route={route}

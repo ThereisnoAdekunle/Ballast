@@ -18,14 +18,16 @@ const BEATS = [
   { t: 66, title: 'PnL card', body: 'Download a shareable PnL card for any holding, straight from the wallet page.' },
   { t: 72, title: 'The proof', body: 'Predicted vs. actual slippage from the backtest, stated honestly.' },
   { t: 78, title: 'Unavailable, never guessed', body: 'Missing data shows as Unavailable — never zero, never invented.' },
-  { t: 84, title: 'Price the exit before you take it', body: 'Ballast — demo at https://ballastfi.vercel.app' },
+  { t: 84, title: 'Price the exit before you take it', body: 'Ballast' },
 ];
 const LOOP = DEMO_SECONDS;
 
-export function ThreeExplainer() {
+export function ThreeExplainer({ onEnd, hideRecord = false }: { onEnd?: () => void; hideRecord?: boolean } = {}) {
   const mountRef = useRef<HTMLDivElement>(null);
   const captionRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+const onEndRef = useRef(onEnd);
+onEndRef.current = onEnd;
   const [recording, setRecording] = useState(false);
   const [recordMsg, setRecordMsg] = useState<string | null>(null);
 
@@ -105,9 +107,12 @@ export function ThreeExplainer() {
 
     const clock = new THREE.Clock();
     let raf = 0;
+let endFired = false;
+const recordingMode = new URLSearchParams(window.location.search).get('record') === '1';
     const animate = () => {
       const elapsed = clock.getElapsedTime();
       const t = elapsed % LOOP;
+if (!endFired && elapsed >= LOOP) { endFired = true; if (!recordingMode) onEndRef.current?.(); }
 
       // token pulse
       const s = 1 + 0.06 * Math.sin(elapsed * 2);
@@ -202,7 +207,7 @@ export function ThreeExplainer() {
     <div className="relative overflow-hidden rounded-[var(--radius-l)] border border-[var(--line)] bg-[var(--surface)]">
       <div ref={mountRef} className="aspect-video w-full" />
       <div ref={captionRef} className="absolute bottom-4 left-4 right-4 rounded-[var(--radius-m)] glass p-3" />
-      <div className="absolute top-3 right-3 flex items-center gap-2">
+      {!hideRecord && <div className="absolute top-3 right-3 flex items-center gap-2">
         <button
           type="button"
           onClick={() => recordDemo()}
@@ -211,7 +216,7 @@ export function ThreeExplainer() {
         >
           {recording ? 'Recording…' : `Record ${DEMO_SECONDS}s demo`}
         </button>
-      </div>
+      </div>}
       {recordMsg && (
         <div className="absolute top-3 left-3 max-w-xs rounded-[var(--radius-s)] glass px-3 py-1.5 text-xs">
           {recordMsg}

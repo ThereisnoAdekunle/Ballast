@@ -35,7 +35,7 @@ transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
 .boot-word { font-family: Inter, system-ui, sans-serif; font-size: 2rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1; color: var(--text); }
 .boot-word span { display: inline-block; opacity: 0; transform: translateY(8px); animation: boot-letter-in 200ms var(--ease-out) both; }
 .boot-bar { width: 160px; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; opacity: 0; animation: boot-bar-in 160ms var(--ease-out) 80ms both; }
-.boot-bar span { display: block; height: 100%; width: 0; background: var(--accent); animation: boot-bar-fill 900ms var(--ease-out) 80ms both; }
+.boot-bar span { display: block; height: 100%; width: 0; background: var(--accent); animation: boot-bar-fill 2700ms var(--ease-out) 80ms both; }
 @keyframes boot-logo-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
 @keyframes boot-logo-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.98); } }
 @keyframes boot-letter-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }

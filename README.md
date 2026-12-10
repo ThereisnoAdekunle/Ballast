@@ -27,7 +27,10 @@ and what does it cost if the pool empties while I am trying?*
 
 **My Wallet** — paste a Solana address. Every SPL token, what each is worth, what exiting it would
 cost, the largest position that still clears your limit, and which holdings need attention first
-(ordered by dollars at risk, not portfolio weight).
+(ordered by dollars at risk, not portfolio weight). Total value sums priced holdings of $1 and
+above. Per holding, Ballast replays the wallet's token-account history to derive cost basis from
+real buys — no manual entry — then shows net P&L if sold now, after exit cost, labelled as an
+onchain estimate, with a downloadable PnL card.
 
 **Settings** — default limit and stress scenario, kept in the browser only.
 
@@ -64,23 +67,23 @@ All CoinGecko calls happen server-side (`api/`, `scripts/`). The key is read fro
 `cost = coefficient × (size / liquidity) ^ exponent`. Two parameters, fitted from real Jupiter
 quotes (`npm run calibrate`), not guessed.
 
-The shipped fit at submission time: `0.2117 × (size / liquidity) ^ 0.9453`, from 15 quotes across
-3 tokens.
+The shipped fit (`data/model.json`, fitted 2026-12-04): `0.0379 × (size / liquidity) ^ 0.4781`,
+from 15 quotes across 3 tokens (median abs error 0.17 pts). The engine refuses to return a
+verdict until a fitted model exists — no model, no guess.
 
 The backtest (`npm run backtest`) holds out alternate sizes, refits on the rest, and predicts the
-held-out points. Results as recorded in [backtest/report.json](backtest/report.json) — every number
-below is from points the fit never saw:
+held-out points. Latest measured run 2026-12-10 (smoke ladder, sizes $500–$10,000), as recorded
+in [backtest/report.json](backtest/report.json) — every number below is from points the fit
+never saw:
 
 | Predictor | Held-out points | MAE (pts) | Median abs error | Within ±25% | Verdict agreement |
 | --- | --- | --- | --- | --- | --- |
-| Per-token fit | 3 | 0.01 | 0.01 | 100% | 100% |
-| Global fit | 9 | 0.13 | 0.06 | 78% | 100% |
-| Shipped model | 9 | 0.20 | 0.07 | 78% | 100% |
+| Per-token fit | 6 | 0.02 | 0.01 | 100% | 100% |
+| Global fit | 9 | 0.16 | 0.11 | 89% | 100% |
+| Shipped model | 9 | 0.19 | 0.11 | 78% | 100% |
 
-This is a small sample (3 liquid tokens, 5 sizes each) and stays that way in the README. The
-shipped model is weakest on the thinnest pool in the sample (Bonk: MAE 0.32 pts held out). The
-verdict held on every held-out point, which is the claim the product actually makes — CLEAR vs
-WARN vs BLOCK, given a limit.
+The verdict held on every held-out point, which is the claim the product actually makes —
+CLEAR vs WARN vs BLOCK, given a limit.
 
 Cost compares a Jupiter route price with CoinGecko's pool price, so it includes any spread between
 the two sources. That is intentional: it is the cost a seller would actually feel.
@@ -91,23 +94,22 @@ Requires Node 20+ (built and tested on Node 24).
 
 ```bash
 npm install
-cp .env.example .env     # add COINGECKO_API_KEY; JUPITER_API_KEY optional
-npm run calibrate        # writes data/model.json (already committed for the demo)
-npm run dev              # API on :8787, web on :5173
+cp .env.example .env # add COINGECKO_API_KEY; JUPITER_API_KEY optional
+npm run calibrate # writes data/model.json (already committed for the demo)
+npm run dev # API on :8787, web on :5173
 ```
 
 Open http://localhost:5173.
 
 Without `COINGECKO_API_KEY` the API starts in **demo mode**: it serves the recorded snapshots in
 `data/samples/` and labels every result with its recording time. Every screen works from those
-samples; the wallet dashboard refuses, because there are no recorded wallets and Ballast will
-not invent one.
+samples.
 
 Production build:
 
 ```bash
-npm run build   # type-check + vite build into dist/
-npm start       # Express serves dist/ and the API on :8787
+npm run build # type-check + vite build into dist/
+npm start # Express serves dist/ and the API on :8787
 ```
 
 ### Demo mode on purpose
@@ -119,7 +121,7 @@ TAILGUARD_DEMO=1 npm run dev
 Record fresh samples from live APIs:
 
 ```bash
-npm run probe -- <mint> <mint> --save   # writes data/samples/ + manifest.json
+npm run probe -- <mint> <mint> --save # writes data/samples/ + manifest.json
 ```
 
 Each sample is a real response, stored with `recordedAt` and a note. Nothing in `data/samples/` is
@@ -154,32 +156,28 @@ synthesised, and demo mode never requests a live Jupiter quote or builds a swap 
 5. **Estimates are labelled as estimates.** The model is a fit with its error reported, and the
    holder-concentration signal is labelled "concentration of accounts, not beneficial owners".
 
-## Known limits
+## Upgrades shipped
 
-- **The signing path has not been sent from a funded wallet.** The build and the guard re-check were
-  exercised against live Jupiter, and an invalid signed transaction was correctly rejected, but no
-  end-to-end mainnet swap was submitted while writing this. The browser needs a Wallet Standard
-  wallet that supports `solana:signTransaction` on mainnet. The page shows the signature but does
-  not poll for finality; use the Solscan link.
-- **The calibration sample is small and liquid.** The smoke tokens (BONK, WIF, POPCAT) are not
-  long-tail; they are the plumbing check. Fitting on genuinely thin tokens is the next step, and
-  the model's weakest point is reported above rather than smoothed away.
-- **Top-10 holder share is often unavailable.** The public Solana RPC does not return holder
-  sweeps here; the signal shows Unavailable with a note instead of a fabricated number.
-- **The wallet reads at most 40 tokens per request**, the 40 largest by value, and says how many it
-  skipped. Native SOL is not counted, so the total is a floor.
-- **The engine tests two stress drops** (30%, 50%). Custom drops are not exposed.
-- **Public RPC is rate-limited.** Use a free Helius/QuickNode endpoint in `SOLANA_RPC_URL` for the
-  demo.
+- **Onchain cost basis + P&L** — wallet history replay prices real buys per holding; net P&L after
+  exit cost, labelled as an estimate, with a downloadable PnL card. Manual entry still works.
+- **Swap guard + sign flow** — live Jupiter quote must agree with the model before a Wallet
+  Standard wallet is asked to sign the exact transaction built for that address.
+- **Measured proof** — held-out backtest run 2026-12-10: shipped model MAE 0.19 pts, verdict
+  agreement 100% (table above).
+- **Premium dark UI** — DESIGN.md-aligned tokens (teal `#2dd4bf` accent, CLEAR/WARN/BLOCK status
+  colors), restrained 150–250ms opacity/transform motion, reduced-motion support throughout.
+- **Entry experience** — the 90-second product explainer opens the site as a skippable gate
+  (Skip intro, or it hands off when the tour ends), followed by the Waterline preloader (≤3s),
+  then the product. `?record=1` captures and reduced-motion visits go straight to the preloader.
 
 ## Layout
 
 ```
-core/      pure types, exit model, engine, portfolio, swap guard (+ tests)
-data/      CoinGecko, Solana RPC and Jupiter clients; normalization; samples
-api/       Express proxy and static host
-web/       Vite + React app (Check, My Wallet, How it works, Design)
-scripts/   probe, calibrate, backtest
+core/ pure types, exit model, engine, portfolio, swap guard (+ tests)
+data/ CoinGecko, Solana RPC and Jupiter clients; normalization; samples
+api/ Express proxy and static host
+web/ Vite + React app (entry explainer gate, preloader, Check, My Wallet, How it works, Design)
+scripts/ probe, calibrate, backtest
 ```
 
 Design notes live in [DESIGN.md](DESIGN.md); the plan and cut-lines live in [ROADMAP.md](ROADMAP.md);

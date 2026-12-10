@@ -1,23 +1,4 @@
-import { Component, lazy, Suspense, type ReactNode } from 'react';
 import { HowItWorksDiagram } from '../components/HowItWorksDiagram';
-
-const ThreeExplainer = lazy(() =>
-  import('../../components/ThreeExplainer').then((m) => ({ default: m.ThreeExplainer })),
-);
-
-class ExplainerBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-state = { failed: false };
-static getDerivedStateFromError() {
-return { failed: true };
-}
-componentDidCatch() {
-this.setState({ failed: true });
-}
-render() {
-if (this.state.failed) return null;
-return this.props.children;
-}
-}
 
 export function HowItWorksPage() {
   return (
@@ -31,14 +12,6 @@ export function HowItWorksPage() {
           authorities, and live Jupiter quotes.
         </p>
       </header>
-
-      <Suspense
-        fallback={
-          <div className="aspect-video w-full animate-pulse rounded-lg bg-surface border border-border" />
-        }
-      >
-        <ExplainerBoundary><ThreeExplainer /></ExplainerBoundary>
-      </Suspense>
 
       <HowItWorksDiagram />
     </main>

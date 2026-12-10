@@ -97,7 +97,9 @@ Source of truth: this codebase as of commit `672313d`. Anything marked **not bui
 4. **Isolated component route `/__video/...`: not built yet.** Closest existing surface: `#/design`.
 5. **PnL card:** generated in-app from the Wallet page holding detail ("Download PnL card") —
    no standalone committed PNG yet; download one from the canonical wallet during the shoot.
-6. **Load animations / timings:** preloader holds ~1.2s, then a 220ms lift-out (wait ≥ 1.5s or
+6. **Load animations / timings:** entry explainer gate first (90s three.js tour; Skip intro, or auto hands off at tour end;
+ skipped for `?record=1` and reduced-motion), then the preloader holds ≤3s with a 220ms
+ lift-out (wait ≥ 3.5s or
    set `prefers-reduced-motion` for capture). Check-page numbers debounce
    280ms; idle token rotation every 5s on `#/check` — disable/auto-advance awareness needed for
    frame-accurate capture. Verdict reveal: 200ms fade. Lenis smooth scroll is on.

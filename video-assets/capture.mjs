@@ -17,7 +17,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({
   viewport: { width: 1920, height: 1080 },
   deviceScaleFactor: 2,
-  reducedMotion: 'reduce', // kills the ~1.2s preloader hold/animations for capture
+  reducedMotion: 'reduce', // kills the entry-video gate wait and the ≤3s preloader for capture; click Skip if the gate shows
 });
 for (const shot of SHOTS) {
   await page.goto(`${BASE}/${shot.hash}`, { waitUntil: 'networkidle', timeout: 60_000 });
