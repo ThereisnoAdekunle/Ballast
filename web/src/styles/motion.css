@@ -63,14 +63,14 @@ align-items: center;
 justify-content: center;
 gap: 18px;
 background: var(--bg);
-transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out);
+transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
 }
-.boot-loader-leave { opacity: 0; transform: translateY(-14px); pointer-events: none; }
+.boot-loader-leave { opacity: 0; transform: translateY(-20px) scale(0.99); pointer-events: none; }
 .boot-logo { color: var(--text); animation: boot-logo-in 700ms var(--ease-out) both; }
 .boot-word { font-size: 2rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text); line-height: 1; }
 .boot-word span { display: inline-block; opacity: 0; transform: translateY(10px); animation: boot-letter-in 420ms var(--ease-out) both; }
 .boot-bar { width: 144px; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
-.boot-bar span { display: block; height: 100%; width: 0; background: var(--accent); animation: boot-bar-fill 1100ms var(--ease-in-out) 150ms both; }
+.boot-bar span { display: block; height: 100%; width: 0; background: var(--accent); animation: boot-bar-fill 1900ms var(--ease-in-out) 150ms both; }
 @keyframes boot-logo-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
 @keyframes boot-letter-in { to { opacity: 1; transform: translateY(0); } }
 @keyframes boot-bar-fill { to { width: 100%; } }

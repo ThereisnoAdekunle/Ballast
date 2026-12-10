@@ -205,11 +205,10 @@ const [bootStage, setBootStage] = useState<'in' | 'leaving' | 'done'>('in');
   useEffect(() => {
     const controller = new AbortController();
     getHealth(controller.signal)
-      .then((h) => { setHealth(h); setBootStage((s) => (s === 'in' ? 'leaving' : s)); })
+      .then((h) => { setHealth(h); })
       .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
         setHealthError(cause instanceof Error ? cause.message : String(cause));
-setBootStage((s) => (s === 'in' ? 'leaving' : s));
       });
     return () => controller.abort();
   }, []);
@@ -233,13 +232,13 @@ setBootStage((s) => (s === 'in' ? 'leaving' : s));
   }, [theme]);
 
   useEffect(() => {
-const maxHint = window.setTimeout(() => setBootStage((s) => (s === 'in' ? 'leaving' : s)), 1400);
+const maxHint = window.setTimeout(() => setBootStage((s) => (s === 'in' ? 'leaving' : s)), 2400);
 return () => window.clearTimeout(maxHint);
 }, []);
 
 useEffect(() => {
 if (bootStage !== 'leaving') return;
-const t = window.setTimeout(() => setBootStage('done'), 500);
+const t = window.setTimeout(() => setBootStage('done'), 700);
 return () => window.clearTimeout(t);
 }, [bootStage]);
 

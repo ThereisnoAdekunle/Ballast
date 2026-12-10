@@ -4,7 +4,7 @@ The landing page plays `/demo/ballast-intro.mp4` on first visit. Until that file
 
 ## Capture script (aim 2:45)
 
-Record at https://theguard-ashy.vercel.app (production, real data). Use the
+Record at https://ballastfi.vercel.app (production, real data). Use the
 test wallet `8NyaPDJeC2eaBGpkRpZKnD9S448AZGgjSvumFe92DRK2` unless noted.
 
 | Time | Beat | Shows (exact clicks) |

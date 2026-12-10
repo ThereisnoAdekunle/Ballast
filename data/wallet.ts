@@ -11,8 +11,10 @@ import { getSolBalance, getWalletTokenAccounts, SOL_MINT } from './solana.js';
 /** CoinGecko's multi-token endpoint is documented at 30 addresses per call. */
 const PRICE_CHUNK = 30;
 /** Snapshotting is the expensive part: one CoinGecko call and two RPC reads per mint. */
-const MAX_ASSESSED_MINTS = 15;
-const ASSESS_CONCURRENCY = 3;
+const MAX_ASSESSED_MINTS = 6;
+const ASSESS_CONCURRENCY = 6;
+/** Answer inside the 30s brewkeg function cap: stop starting new assessments after this. */
+const ASSESS_DEADLINE_MS = 25_000;
 
 export interface WalletPortfolio {
   portfolio: PortfolioSummary;
@@ -137,9 +139,14 @@ export async function getWalletPortfolio(
     problems.push('The exit-cost model has not been calibrated yet, so no holding can be graded.');
   }
 
-  const risks = new Map<string, RiskResult>();
+  const assessDeadline = Date.now() + ASSESS_DEADLINE_MS;
+const risks = new Map<string, RiskResult>();
   const failures = new Map<string, string>();
   await mapLimit(toAssess, ASSESS_CONCURRENCY, async (holding) => {
+if (Date.now() > assessDeadline) {
+failures.set(holding.mint, 'assessment timed out — holdings still valued');
+return;
+}
     try {
       risks.set(
         holding.mint,
