@@ -168,7 +168,7 @@ synthesised, and demo mode never requests a live Jupiter quote or builds a swap 
   colors), restrained 150–250ms opacity/transform motion, reduced-motion support throughout.
 - **Entry experience** — the 90-second product explainer opens the site as a skippable gate
   (Skip intro, or it hands off when the tour ends), followed by the Waterline preloader (≤3s),
-  then the product. `?record=1` captures and reduced-motion visits go straight to the preloader.
+  then the product. `?record=1` captures go straight to the preloader.
 
 ## Layout
 

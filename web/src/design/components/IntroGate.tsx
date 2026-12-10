@@ -22,8 +22,9 @@ class GateBoundary extends Component<{ children: ReactNode; onFail: () => void }
 /**
  * Entry gate shown before the preloader. Visitors watch the 90s product
  * explainer or skip it; either way onDone fires and boot continues.
- * Skipped entirely for ?record=1 captures and reduced-motion users
- * (who get the preloader directly) — recorded video must start on the product.
+ * Skipped only for ?record=1 captures and ?gate=0 — recorded video must
+ * start on the product. Reduced-motion visitors still get the gate; the
+ * CSS motion-reduction overrides handle their presentation.
  */
 export function IntroGate({ onDone }: { onDone: () => void }) {
   const doneRef = useRef(onDone);
@@ -37,8 +38,7 @@ export function IntroGate({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (params.get('record') === '1' || reduced || params.get('gate') === '0') finish();
+    if (params.get('record') === '1' || params.get('gate') === '0') finish();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
