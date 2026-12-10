@@ -14,6 +14,7 @@ import { WalletPage } from './design/pages/WalletPage';
 import { HowItWorksPage } from './design/pages/HowItWorksPage';
 import { DesignGallery } from './design/pages/DesignGallery';
 import { AmbientMesh } from './design/components/AmbientMesh';
+import { Preloader } from './design/components/Preloader';
 
 function routeFromHash(hash: string): AppRoute {
   if (hash.startsWith('#/wallet')) return '/wallet';
@@ -199,14 +200,16 @@ export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(initialTheme);
   const [wallet, setWallet] = useState<ConnectedWallet | null>(null);
   const [connectSignal, setConnectSignal] = useState(0);
+const [bootStage, setBootStage] = useState<'in' | 'leaving' | 'done'>('in');
 
   useEffect(() => {
     const controller = new AbortController();
     getHealth(controller.signal)
-      .then(setHealth)
+      .then((h) => { setHealth(h); setBootStage((s) => (s === 'in' ? 'leaving' : s)); })
       .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
         setHealthError(cause instanceof Error ? cause.message : String(cause));
+setBootStage((s) => (s === 'in' ? 'leaving' : s));
       });
     return () => controller.abort();
   }, []);
@@ -229,7 +232,18 @@ export default function App() {
     }
   }, [theme]);
 
-  function navigate(next: AppRoute) {
+  useEffect(() => {
+const maxHint = window.setTimeout(() => setBootStage((s) => (s === 'in' ? 'leaving' : s)), 1400);
+return () => window.clearTimeout(maxHint);
+}, []);
+
+useEffect(() => {
+if (bootStage !== 'leaving') return;
+const t = window.setTimeout(() => setBootStage('done'), 500);
+return () => window.clearTimeout(t);
+}, [bootStage]);
+
+function navigate(next: AppRoute) {
     window.location.hash = hashForRoute(next);
     setRoute(next);
     window.scrollTo({ top: 0 });
@@ -247,6 +261,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh text-text">
+{bootStage !== 'done' && <Preloader leaving={bootStage === 'leaving'} />}
 <AmbientMesh />
       <Navbar
         route={route}

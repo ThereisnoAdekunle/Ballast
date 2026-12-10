@@ -18,7 +18,7 @@ const BEATS = [
   { t: 66, title: 'PnL card', body: 'Download a shareable PnL card for any holding, straight from the wallet page.' },
   { t: 72, title: 'The proof', body: 'Predicted vs. actual slippage from the backtest, stated honestly.' },
   { t: 78, title: 'Unavailable, never guessed', body: 'Missing data shows as Unavailable — never zero, never invented.' },
-  { t: 84, title: 'Price the exit before you take it', body: 'Ballast — demo at https://ballastfi.brewkeg-pro.app' },
+  { t: 84, title: 'Price the exit before you take it', body: 'Ballast — demo at https://theguard-ashy.vercel.app' },
 ];
 const LOOP = DEMO_SECONDS;
 

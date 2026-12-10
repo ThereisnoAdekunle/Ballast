@@ -49,4 +49,28 @@
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
   .lift:hover { transform: none; }
+.boot-logo, .boot-word span, .boot-bar span { animation: none !important; }
 }
+
+/* Boot preloader: logo settles, wordmark rises letter by letter, bar fills, veil lifts. */
+.boot-loader {
+position: fixed;
+inset: 0;
+z-index: 100;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 18px;
+background: var(--bg);
+transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out);
+}
+.boot-loader-leave { opacity: 0; transform: translateY(-14px); pointer-events: none; }
+.boot-logo { color: var(--text); animation: boot-logo-in 700ms var(--ease-out) both; }
+.boot-word { font-size: 2rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text); line-height: 1; }
+.boot-word span { display: inline-block; opacity: 0; transform: translateY(10px); animation: boot-letter-in 420ms var(--ease-out) both; }
+.boot-bar { width: 144px; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.boot-bar span { display: block; height: 100%; width: 0; background: var(--accent); animation: boot-bar-fill 1100ms var(--ease-in-out) 150ms both; }
+@keyframes boot-logo-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+@keyframes boot-letter-in { to { opacity: 1; transform: translateY(0); } }
+@keyframes boot-bar-fill { to { width: 100%; } }

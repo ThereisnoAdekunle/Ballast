@@ -1,32 +1,15 @@
-/** Official Ballast mark: hull above the waterline, ballast weight below it, out of sight. */
+/** Official Ballast mark — Waterline: ring + ballast below the waterline. */
 export function BallastMark({ size = 22 }: { size?: number }) {
 return (
 <svg
 width={size}
 height={size}
-viewBox="0 0 24 24"
-fill="none"
+viewBox="0 0 256 256"
 aria-hidden="true"
-className="shrink-0"
+className="shrink-0 text-text"
 >
-{/* Hull above the waterline */}
-<path
-d="M4.5 3.5H19.5L16.75 9.5H7.25L4.5 3.5Z"
-fill="var(--surface-elevated)"
-stroke="var(--border-strong)"
-strokeWidth="1.4"
-strokeLinejoin="round"
-/>
-{/* Waterline */}
-<path
-d="M2.5 11.25H21.5"
-stroke="var(--muted)"
-strokeWidth="1.2"
-strokeDasharray="2.5 2"
-strokeLinecap="round"
-/>
-{/* Ballast — the weight that holds the ship steady, below the surface */}
-<rect x="8" y="13.5" width="8" height="6" rx="1.5" fill="var(--accent)" />
+<path fill="currentColor" fillRule="evenodd" d="M20 128A108 108 0 1 1 236 128A108 108 0 1 1 20 128Z M40 128A88 88 0 1 0 216 128A88 88 0 1 0 40 128Z"/>
+<path fill="currentColor" d="M56.22 146H199.78A74 74 0 0 1 56.22 146Z"/>
 </svg>
 );
 }
