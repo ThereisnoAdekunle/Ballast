@@ -14,5 +14,5 @@ Not built yet:
 - Screenshots (`check-block.png` etc.) — none captured.
 - `?demo=1` deterministic mode / `/__video/...` route.
 - Standalone PnL card PNG — download one in-app from the Wallet page during the shoot.
-- Backtest results — script exists (`scripts/backtest.ts`), no committed output.
+- Backtest results — smoke run measured 2026-12-10 (`../backtest/report.json`); full-ladder run not measured yet.
 - Final video file — `web/public/demo/ballast-intro.mp4` does not exist yet.

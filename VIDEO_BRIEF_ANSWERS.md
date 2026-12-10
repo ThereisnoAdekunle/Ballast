@@ -38,7 +38,7 @@ Source of truth: this codebase as of commit `672313d`. Anything marked **not bui
    - Jupiter: live swap quote used by the Swap Guard and to fit the model.
    - Freshness: fetched per request; the UI shows `fetchedAt` per signal. **Cache TTL: not documented in code read for this brief — treat as live-per-request.**
 7. **On the current explainer list but NOT shipped / not provable**
-   - Beat "The proof — Predicted vs. actual slippage from the backtest": the backtest *script* ships, but **no backtest results artifact is committed** — do not state backtest numbers on camera yet (§2.1).
+   - Beat "The proof — Predicted vs. actual slippage from the backtest": a **smoke backtest ran 2026-12-10** (§2.1, `backtest/report.json`). Quote only those smoke numbers; a full-ladder run is still pending.
    - The explainer's end-card URL is currently `https://ballastfi.vercel.app` (matches `web/index.html` OG tags and `DEMO_VIDEO.md`). Owner has also named `https://ballastfi.brewkeg-pro.app` as canonical in conversation — **unconfirmed which is permanent; do not burn either into video until owner confirms.** If it changes, re-render the end card.
 
 ## 2. Real numbers and proof
@@ -47,9 +47,16 @@ Source of truth: this codebase as of commit `672313d`. Anything marked **not bui
    sizes fit / even sizes held out; compares per-token fit, global fit, and the shipped model;
    reports MAE, median error, % within ±25%, verdict agreement at a 2% limit. Command examples:
    `npx tsx scripts/backtest.ts --smoke` · `npx tsx scripts/backtest.ts --from-model`.
-   **Headline result: not measured yet** — no committed output file. Run it before the shoot and
-   paste the real metrics here; until then the "proof" beat shows methodology only, no numbers.
-   (Smoke tokens: BONK, WIF, POPCAT, JUP.)
+   **Measured 2026-12-10T18:07:46Z (smoke run, sizes $500–$10,000; report in `backtest/report.json`):**
+   - Shipped model (what the app uses) on 9 held-out points: **MAE 0.19 pp, median abs error 0.11 pp,
+     78% within ±25%, verdict match 100% at the 2% limit.**
+   - Global fit: MAE 0.16 pp, median 0.11 pp, 89% within ±25%, verdict match 100%.
+   - Per-token fit: MAE 0.02 pp, median 0.01 pp, 100% within ±25%, verdict match 100%.
+   - Depths captured: BONK $188,763 (quotes 0.16%–0.23%), $WIF $3,344,542 (0.00%–0.02%),
+     POPCAT $1,975,466 (0.21%–0.36%). JUP skipped — CoinGecko does not track it.
+   Honest caveat for camera: every smoke cost is <0.4%, far under the 2% limit, so verdict
+   agreement is easy to get — do not oversell it as a stress test. A full-ladder run at larger
+   sizes is **not measured yet**. (Smoke tokens: BONK, WIF, POPCAT, JUP.)
 2. **Calibration fit (shipped, committed `data/model.json`):** fitted **2026-12-04T19:02:15Z** from
    **15 Jupiter quotes across 3 tokens** (BONK, $WIF, POPCAT); median absolute error **0.1658 pp**,
    max **4.2257 pp**. Model: `coefficient = 0.03791476918969128`, `exponent = 0.47809536756680515`.

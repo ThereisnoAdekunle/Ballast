@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "ranAt": "2026-12-04T19:04:29.403Z",
+  "ranAt": "2026-12-10T18:07:46.390Z",
   "limitPct": 2,
   "sizes": [
     500,
@@ -23,38 +23,41 @@
     {
       "name": "per-token fit",
       "metrics": {
-        "points": 0,
-        "maePct": null,
-        "medianAbsErrorPct": null,
-        "medianRelativeError": null,
-        "within25Pct": null,
-        "verdictAgreement": null
+        "points": 6,
+        "maePct": 0.0183,
+        "medianAbsErrorPct": 0.0126,
+        "medianRelativeError": 0.0618,
+        "within25Pct": 1,
+        "verdictAgreement": 1
       }
     },
     {
       "name": "global fit",
       "metrics": {
-        "points": 0,
-        "maePct": null,
-        "medianAbsErrorPct": null,
-        "medianRelativeError": null,
-        "within25Pct": null,
-        "verdictAgreement": null
+        "points": 9,
+        "maePct": 0.163,
+        "medianAbsErrorPct": 0.111,
+        "medianRelativeError": 0.7165,
+        "within25Pct": 0.889,
+        "verdictAgreement": 1
       }
     },
     {
       "name": "shipped model",
       "metrics": {
         "points": 9,
-        "maePct": 0.2544,
-        "medianAbsErrorPct": 0.1516,
-        "medianRelativeError": 1.0472,
+        "maePct": 0.1933,
+        "medianAbsErrorPct": 0.1059,
+        "medianRelativeError": 0.5318,
         "within25Pct": 0.778,
         "verdictAgreement": 1
       }
     }
   ],
-  "globalFit": null,
+  "globalFit": {
+    "coefficient": 0.07050671760721473,
+    "exponent": 0.7427187090065792
+  },
   "shippedModel": {
     "fittedAt": "2026-12-04T19:02:15.707Z",
     "coefficient": 0.03791476918969128,
@@ -64,40 +67,40 @@
     {
       "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
       "symbol": "Bonk",
-      "liquidityUsd": 189655.8048,
+      "liquidityUsd": 188763.4775,
       "heldOut": {
-        "points": 0,
-        "maePct": null,
-        "medianAbsErrorPct": null,
-        "medianRelativeError": null,
-        "within25Pct": null,
-        "verdictAgreement": null
+        "points": 3,
+        "maePct": 0.2482,
+        "medianAbsErrorPct": 0.111,
+        "medianRelativeError": 0.641,
+        "within25Pct": 0.667,
+        "verdictAgreement": 1
       }
     },
     {
       "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
       "symbol": "$WIF",
-      "liquidityUsd": 3661095.4557,
+      "liquidityUsd": 3344542.4741,
       "heldOut": {
-        "points": 0,
-        "maePct": null,
-        "medianAbsErrorPct": null,
+        "points": 3,
+        "maePct": 0.0408,
+        "medianAbsErrorPct": 0.0181,
         "medianRelativeError": null,
-        "within25Pct": null,
-        "verdictAgreement": null
+        "within25Pct": 1,
+        "verdictAgreement": 1
       }
     },
     {
       "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
       "symbol": "POPCAT",
-      "liquidityUsd": 2098921.6532,
+      "liquidityUsd": 1975465.5681,
       "heldOut": {
-        "points": 0,
-        "maePct": null,
-        "medianAbsErrorPct": null,
-        "medianRelativeError": null,
-        "within25Pct": null,
-        "verdictAgreement": null
+        "points": 3,
+        "maePct": 0.2001,
+        "medianAbsErrorPct": 0.1918,
+        "medianRelativeError": 0.7919,
+        "within25Pct": 1,
+        "verdictAgreement": 1
       }
     }
   ],
