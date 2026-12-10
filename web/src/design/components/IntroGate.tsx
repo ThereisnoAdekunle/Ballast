@@ -1,35 +1,16 @@
-import { Component, lazy, Suspense, type ReactNode, useEffect, useRef } from 'react';
-
-const ThreeExplainer = lazy(() =>
-  import('../../components/ThreeExplainer').then((m) => ({ default: m.ThreeExplainer })),
-);
-
-class GateBoundary extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.setState({ failed: true });
-    this.props.onFail();
-  }
-  render() {
-    if (this.state.failed) return null;
-    return this.props.children;
-  }
-}
+import { useEffect, useRef } from 'react';
 
 /**
- * Entry gate shown before the preloader. Visitors watch the 90s product
- * explainer or skip it; either way onDone fires and boot continues.
+ * Entry gate shown before the preloader. Visitors watch the 118s product
+ * explainer video or skip it; either way onDone fires and boot continues.
  * Skipped only for ?record=1 captures and ?gate=0 — recorded video must
- * start on the product. Reduced-motion visitors still get the gate; the
- * CSS motion-reduction overrides handle their presentation.
+ * start on the product.
  */
 export function IntroGate({ onDone }: { onDone: () => void }) {
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
   const firedRef = useRef(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const finish = () => {
     if (firedRef.current) return;
     firedRef.current = true;
@@ -55,16 +36,17 @@ export function IntroGate({ onDone }: { onDone: () => void }) {
             Skip intro
           </button>
         </div>
-        <Suspense
-          fallback={
-            <div className="aspect-video w-full animate-pulse rounded-lg border border-[var(--line)] bg-[var(--surface)]" />
-          }
-        >
-          <GateBoundary onFail={finish}>
-            <ThreeExplainer hideRecord onEnd={finish} />
-          </GateBoundary>
-        </Suspense>
-        <p className="text-xs text-[var(--muted)]">Watch the 90-second tour, or skip straight to the product.</p>
+        <video
+          ref={videoRef}
+          src="/ballast-intro.mp4"
+          autoPlay
+          muted
+          playsInline
+          onEnded={finish}
+          className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface)]"
+          style={{ maxHeight: '70vh', objectFit: 'contain' }}
+        />
+        <p className="text-xs text-[var(--muted)]">Watch the 2-minute tour, or skip straight to the product.</p>
       </div>
     </div>
   );
