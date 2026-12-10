@@ -72,8 +72,21 @@ interface ApiErrorBody {
   detail?: string | null;
 }
 
-async function request<T>(url: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(url, { signal });
+async function request<T>(url: string, signal?: AbortSignal, timeoutMs = 90_000): Promise<T> {
+const timeout = new AbortController();
+const timer = window.setTimeout(() => timeout.abort(), timeoutMs);
+const combined = signal ? (typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, timeout.signal]) : timeout.signal) : timeout.signal;
+  let response: Response;
+try {
+response = await fetch(url, { signal: combined });
+} catch (cause) {
+if (timeout.signal.aborted && !(signal?.aborted ?? false)) {
+throw new Error('Request timed out — the server took too long to answer.');
+}
+throw cause;
+} finally {
+window.clearTimeout(timer);
+}
   if (!response.ok) {
     let body: ApiErrorBody = {};
     try {

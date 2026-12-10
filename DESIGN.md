@@ -41,3 +41,30 @@ What makes them work: near-black bases with one cool accent; dense but aligned d
 - Cards: surface bg, hairline border, 10px radius, 24px padding.
 - Tables: monospace numbers, right-aligned, sticky header.
 - Mobile: stack columns at 640px.
+
+
+Hackathon reminder
+One week left to submit
+Hi VATER,
+
+Submissions for Long Tail: A Solana Hackathon close on 15 December 2026, 23:59 UTC, on Superteam Earn. Here's what to have ready.
+
+ 
+What a submission needs
+ 	
+A live link to your project
+
+ 	
+A public GitHub repo
+
+ 	
+A demo video of up to 3 minutes
+
+ 	
+Short answers on how you used Coingecko and Solana
+
+ 
+Details are on each track page. One project, one track. Working builds only: slides, mock-ups, concept videos and lightly reskinned templates or Builder Kit recipes won't be considered for prizes.
+
+
+

@@ -1,15 +1,26 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
+export const DEMO_SECONDS = 90;
+
 const BEATS = [
   { t: 0, title: 'The problem', body: 'A long-tail token can look fine on price and still cost a lot to exit at your size.' },
   { t: 6, title: 'Check a token', body: 'Enter a mint, set your position size and limit. Ballast prices the exit against current pool depth.' },
   { t: 12, title: 'Verdict + curve', body: 'CLEAR, WARN or BLOCK, with the exit cost at current, -30% and -50% liquidity.' },
-  { t: 18, title: 'Swap guard', body: 'A live Jupiter quote must agree with the model, or the swap is blocked or confirmed.' },
-  { t: 24, title: 'Wallet dashboard', body: 'Connect a wallet. Overview, Holdings, Alerts and History for everything you hold.' },
-  { t: 30, title: 'The proof', body: 'Predicted vs. actual slippage from the backtest, stated honestly.' },
+  { t: 18, title: 'The curve strains', body: 'As size grows the exit-cost curve bends upward — stress depth before the market does.' },
+  { t: 24, title: 'Swap guard', body: 'A live Jupiter quote must agree with the model, or the swap is blocked, warned or resized.' },
+  { t: 30, title: 'Resize to safe', body: 'BLOCK does not mean give up: Ballast shrinks the order to the max size inside your limit.' },
+  { t: 36, title: 'Signals, sourced', body: 'Every signal carries its source and timestamp — CoinGecko liquidity, onchain reserves, RPC authorities.' },
+  { t: 42, title: 'Wallet dashboard', body: 'Paste an address or connect. Total value counts priced holdings of $1 and above.' },
+  { t: 48, title: 'Holdings at risk', body: 'Each holding gets a verdict against your limit before you ever try to sell.' },
+  { t: 54, title: 'Onchain cost basis', body: 'Ballast replays the wallet token-account history and prices real buys — no manual entry needed.' },
+  { t: 60, title: 'Your real P&L', body: 'Net P&L if sold now, after exit cost. Estimated, and labelled as an estimate.' },
+  { t: 66, title: 'PnL card', body: 'Download a shareable PnL card for any holding, straight from the wallet page.' },
+  { t: 72, title: 'The proof', body: 'Predicted vs. actual slippage from the backtest, stated honestly.' },
+  { t: 78, title: 'Unavailable, never guessed', body: 'Missing data shows as Unavailable — never zero, never invented.' },
+  { t: 84, title: 'Price the exit before you take it', body: 'Ballast — demo at https://ballastfi.brewkeg-pro.app' },
 ];
-const LOOP = 36;
+const LOOP = DEMO_SECONDS;
 
 export function ThreeExplainer() {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -21,7 +32,7 @@ export function ThreeExplainer() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('record') === '1') {
-      const seconds = Math.max(10, Number(params.get('seconds') ?? 36));
+      const seconds = Math.min(DEMO_SECONDS, Math.max(10, Number(params.get('seconds') ?? DEMO_SECONDS)));
       // wait for renderer
       const wait = window.setInterval(() => {
         if (rendererRef.current) {
@@ -39,10 +50,10 @@ export function ThreeExplainer() {
 
     const scene = new THREE.Scene();
     scene.background = null;
-    const camera = new THREE.PerspectiveCamera(45, mount.clientWidth / mount.clientHeight, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(45, mount.clientWidth / Math.max(1, mount.clientHeight), 0.1, 100);
     camera.position.set(0, 2.4, 6);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer: THREE.WebGLRenderer; try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { return; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     mount.appendChild(renderer.domElement);
@@ -104,12 +115,12 @@ export function ThreeExplainer() {
       token.rotation.y = elapsed * 0.6;
 
       // pool stress: shrink on beats 2/3
-      const stress = t >= 12 && t < 18 ? 0.55 : 1;
+      const stress = t >= 12 && t < 24 ? 0.55 : 1;
       pool.scale.set(stress, 1, stress);
       poolMat.opacity = 0.35 + 0.2 * stress;
 
       // tube draw-on
-      const draw = Math.min(1, t / 6);
+      const draw = Math.min(1, t / 12);
       tube.scale.x = draw;
       tube.scale.y = draw;
       tube.scale.z = draw;
@@ -118,7 +129,7 @@ export function ThreeExplainer() {
       grid.children.forEach((c, i) => {
         const mesh = c as THREE.Mesh;
         const mat = mesh.material as THREE.MeshStandardMaterial;
-        mat.color.setHex(t >= 24 ? (i === 4 ? 0xff8a8a : 0xe8eef5) : 0xe8eef5);
+        mat.color.setHex(t >= 42 && t < 54 ? (i === 4 ? 0xff8a8a : 0xe8eef5) : 0xe8eef5);
       });
 
       camera.position.x = Math.sin(elapsed * 0.2) * 0.6;
@@ -138,7 +149,7 @@ export function ThreeExplainer() {
 
     const onResize = () => {
       if (!mount) return;
-      camera.aspect = mount.clientWidth / mount.clientHeight;
+      camera.aspect = mount.clientWidth / Math.max(1, mount.clientHeight);
       camera.updateProjectionMatrix();
       renderer.setSize(mount.clientWidth, mount.clientHeight);
     };
@@ -154,11 +165,11 @@ export function ThreeExplainer() {
       poolMat.dispose();
       tubeGeo.dispose();
       tubeMat.dispose();
-      mount.removeChild(renderer.domElement);
+      if (renderer.domElement.parentElement === mount) mount.removeChild(renderer.domElement);
     };
   }, []);
 
-  async function recordDemo(durationMs = 36_000) {
+  async function recordDemo(durationMs = DEMO_SECONDS * 1000) {
     const renderer = rendererRef.current;
     if (!renderer) return;
     const canvas = renderer.domElement;
@@ -167,7 +178,7 @@ export function ThreeExplainer() {
       return;
     }
     setRecording(true);
-    setRecordMsg('Recording 36s…');
+    setRecordMsg(`Recording ${Math.round(durationMs / 1000)}s… keep this tab visible.`);
     const stream = canvas.captureStream(30);
     const chunks: Blob[] = [];
     const mr = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
@@ -198,7 +209,7 @@ export function ThreeExplainer() {
           disabled={recording}
           className="lift rounded-[var(--radius-s)] border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium"
         >
-          {recording ? 'Recording…' : 'Record demo'}
+          {recording ? 'Recording…' : `Record ${DEMO_SECONDS}s demo`}
         </button>
       </div>
       {recordMsg && (
